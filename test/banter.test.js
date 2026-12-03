@@ -223,12 +223,13 @@ test("on_last / on_first must be lists: a single string is ignored, not cut to o
 test("banterStale: a reminder once a week after through_week is recorded; quiet when current or switched off", () => {
   assert.equal(banterStale({ on: true, through_week: 11 }, 11), null);
   assert.match(banterStale({ on: true, through_week: 11 }, 12), /through Week 11, but Week 12 is recorded/);
-  assert.match(banterStale({ on: true }, 12), /through Week \?/);
+  assert.equal(banterStale({ on: true }, 12), null); // no through_week: the hand-written lines are timeless
+  assert.match(banterStale({ on: true, through_week: "x" }, 12), /written through Week x, but Week 12 is recorded/);
   assert.equal(banterStale({ on: false, through_week: 3 }, 12), null);
   assert.equal(banterStale(null, 12), null);
   assert.equal(banterStale({ on: true, through_week: 12 }, 11), null); // written ahead of the latest record
   const real = JSON.parse(readFileSync(new URL("../data/banter.json", import.meta.url), "utf8"));
-  assert.ok(Number.isInteger(real.through_week), 'data/banter.json needs "through_week"');
+  assert.ok(real.through_week === undefined || Number.isInteger(real.through_week), '"through_week" must be a week number if present');
 });
 
 test("the command line warns about stale commentary at most once, at the end", async () => {

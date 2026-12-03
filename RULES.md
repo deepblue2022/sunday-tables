@@ -101,12 +101,15 @@ names someone not playing on Thanksgiving Day. The pool is never checked against
 allowed there); the main Team table keeps rule 3 that week too. `team_table.shared_ok: true` switches the
 rule 3 check off for a week: only for an exception the league agrees, never for Thanksgiving.
 
-**Ticker commentary:** the jokes between the scores come from `data/banter.json` (hand-written lines,
-plus lines the site writes from the live scores). It has its own switch: `"on": true` shows it, `"on": false`
-turns it off (the scores and fun facts carry on). The hand-written lines quote season numbers through
-`"through_week"`; once a later week is recorded, `npm run score` warns until they are refreshed (or switched off).
-`"notes_for_writers"` holds the league facts the lines are written from (lunch history and so on); the site
-doesn't show them.
+**Ticker commentary:** the jokes between the scores. Three kinds: lines the site writes from the live
+scores (js/banter.js), lines it works out from the recorded weeks (js/season-banter.js: last place, the
+leader, streaks, favorite picks and so on, always current), and hand-written lines in `data/banter.json`
+(jokes and past weeks, which don't go out of date). `data/banter.json` has the switch: `"on": true` shows the
+commentary, `"on": false` turns it all off (the scores and fun facts carry on). `"scorekeeper"` names the
+owner who keeps the site (for a couple of the jokes). Keep hand-written lines to things that stay true; if one
+does quote running season numbers, add `"through_week": <week>` and `npm run score` warns once a later week is
+recorded. `"notes_for_writers"` holds the league facts the lines are written from (lunch history and so on);
+the site doesn't show them.
 
 **Adding a past week** (before the starting totals in `data/baseline.json`): do steps 2-4, check the week's
 settlement against the old spreadsheet, subtract it from the baseline totals, set `through_week` one lower,

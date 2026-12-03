@@ -112,3 +112,16 @@ test("formatWeek prints both tables, the settlement and the standings", () => {
   assert.match(text, /Standings/);
   assert.match(text, /Wk 9.*provisional/);
 });
+
+test("command-line money columns keep a space between owners, even at $1,234.56", async () => {
+  const { formatWeek } = await import("../cli/lib.mjs");
+  const { scoreWeek } = await import("../js/scoring.js");
+  const { build, league, OWNERS } = await import("./helpers.js");
+  const { weekFile, playersById } = build({ Art: [10, 10, 10, 10, 10] });
+  const r = scoreWeek(weekFile, playersById, league);
+  const big = Object.fromEntries(OWNERS.map((o, i) => [o, i % 2 ? -123456 : 123456]));
+  const st = { recordedThrough: 0, base: big, open: [], totals: big, order: Object.fromEntries(OWNERS.map((o, i) => [o, i + 1])) };
+  const out = formatWeek(r, st, league);
+  const row = out.split("\n").find((l) => l.startsWith("Total"));
+  assert.match(row, /\+\$1,234\.56 +−\$1,234\.56 +\+\$1,234\.56/);
+});

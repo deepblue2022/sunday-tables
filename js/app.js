@@ -3,18 +3,28 @@ import { newState, refresh, statusLine, bannerLines, checkIndex, keptRecorded } 
 import { renderTeamTable, renderThanksgiving, renderLightning, renderSettlement, renderStandings, renderCard, nextSort, esc } from "./render.js";
 import { scoreItems, seasonFacts, tickerItems, hasLiveGame, itemTime, mixComments, passComments } from "./ticker.js";
 import { banterIfOn, tickerCommentary } from "./banter.js";
+import { seasonBanter } from "./season-banter.js";
 import { analyticsFacts } from "./analytics.js";
 import { pickOrder } from "./scoring.js";
 import { rulesHtml } from "./rules.js";
 
 // The fun facts (including the luck and close-call analytics) only change when the data files
 // do, so they are worked out once per load of the data (the ticker asks every few seconds).
-let insights = { files: null, facts: [] };
+// The season commentary (js/season-banter.js) likewise, and only while the commentary is on.
+let insights = { files: null, banter: null, facts: [], season: [] };
 function seasonInsights() {
-  if (insights.files !== state.weekFiles) {
+  if (insights.files !== state.weekFiles || insights.banter !== state.banter) {
+    let season = [];
+    try {
+      if (state.banter) season = seasonBanter({ weekFiles: state.weekFiles, league: state.league, baseline: state.baseline, banter: state.banter });
+    } catch {
+      // a commentary problem never stops the ticker
+    }
     insights = {
       files: state.weekFiles,
+      banter: state.banter,
       facts: seasonFacts(model.weeks, state.league, analyticsFacts(state.weekFiles, state.league)),
+      season,
     };
   }
   return insights;
@@ -149,8 +159,8 @@ function render(dataProblem) {
 
 // The ticker shows the NFL week being played, whichever week the viewer is looking at below:
 // ESPN's current week (even before its tables are on the site), or the site's week when that one
-// has a game on and ESPN's doesn't (js/view.js picks). Every game's score, with a league fun
-// fact after every few games. It is only up while a game is being played.
+// has a game on and ESPN's doesn't (js/view.js picks). Every game's score, with a fun fact or a
+// line of commentary after every few games. It is only up while a game is being played.
 let tickerList = [];
 
 // The comments between the scores (fun facts taking turns with the commentary) are fixed for a
@@ -162,7 +172,7 @@ function comments(scoreboard) {
   keptComments = passComments(keptComments, { pass: tickerPass, banter: state.banter }, () => {
     let banter = [];
     try {
-      banter = tickerCommentary({ weeks: model.weeks, weekFiles: state.weekFiles, scoreboard, standings: model.standings, league: state.league, banter: state.banter });
+      banter = tickerCommentary({ weeks: model.weeks, weekFiles: state.weekFiles, scoreboard, standings: model.standings, league: state.league, banter: state.banter, season: seasonInsights().season });
     } catch {
       // a commentary problem never stops the scores
     }

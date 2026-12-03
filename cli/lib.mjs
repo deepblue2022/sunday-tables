@@ -150,8 +150,8 @@ const flag = (provisional) => (provisional ? " (provisional)" : "");
 export function formatWeek(result, standings, league, pickOrder = null) {
   const owners = league.owners;
   const lines = [];
-  const moneyRow = (label, byOwner) => `${pad(label, 20)}${owners.map((o) => pad(fmtMoney(byOwner[o.key]), 10)).join("")}`;
-  const header = `${pad("", 20)}${owners.map((o) => pad(o.display, 10)).join("")}`;
+  const moneyRow = (label, byOwner) => `${pad(label, 20)}${owners.map((o) => pad(fmtMoney(byOwner[o.key]), 11)).join("")}`;
+  const header = `${pad("", 20)}${owners.map((o) => pad(o.display, 11)).join("")}`;
 
   lines.push(`== Team table${flag(result.team.provisional)} ==`);
   for (const o of owners) {
@@ -161,8 +161,8 @@ export function formatWeek(result, standings, league, pickOrder = null) {
   lines.push(result.team.winners.length ? `Pot: ${result.team.winners.join(" & ")}` : "Pot: not started");
 
   const drafted = isPickOrder(pickOrder, league) ? pickOrder.map((k) => owners.find((o) => o.key === k)) : owners;
-  const lightningHeader = `${pad("", 20)}${drafted.map((o) => pad(o.display, 10)).join("")}`;
-  const lightningRow = (label, byOwner) => `${pad(label, 20)}${drafted.map((o) => pad(fmtMoney(byOwner[o.key]), 10)).join("")}`;
+  const lightningHeader = `${pad("", 20)}${drafted.map((o) => pad(o.display, 11)).join("")}`;
+  const lightningRow = (label, byOwner) => `${pad(label, 20)}${drafted.map((o) => pad(fmtMoney(byOwner[o.key]), 11)).join("")}`;
   lines.push("", "== Lightning table ==");
   for (const col of result.lightning.columns) {
     const winner = !col.winners.length
@@ -199,7 +199,7 @@ export function formatWeek(result, standings, league, pickOrder = null) {
     lines.push(w.amounts ? moneyRow(`Wk ${w.week}${flag(w.provisional)}`, w.amounts) : `Wk ${w.week}: could not be loaded`);
   }
   lines.push(moneyRow(standings.open.some((w) => w.amounts && w.provisional) ? "Total (live)" : "Total", standings.totals));
-  lines.push(`${pad("Order", 20)}${owners.map((o) => pad(standings.order[o.key], 10)).join("")}`);
+  lines.push(`${pad("Order", 20)}${owners.map((o) => pad(standings.order[o.key], 11)).join("")}`);
   return lines.join("\n");
 }
 

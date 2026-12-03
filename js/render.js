@@ -9,9 +9,12 @@ export function esc(s) {
 
 // Integer cents -> "+$448", "−$60", "$0"; cents are shown only when the amount is not whole dollars.
 export function fmtMoney(cents) {
-  const abs = Math.abs(cents);
-  const amount = abs % 100 === 0 ? String(abs / 100) : (abs / 100).toFixed(2);
-  const sign = cents > 0 ? "+" : cents < 0 ? "−" : "";
+  const whole = Math.round(Number(cents) || 0); // whole cents
+  const abs = Math.abs(whole);
+  // thousands separated: $1,003, $1,250.50
+  const dollars = Math.floor(abs / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const amount = abs % 100 === 0 ? dollars : `${dollars}.${String(abs % 100).padStart(2, "0")}`;
+  const sign = whole > 0 ? "+" : whole < 0 ? "−" : "";
   return `${sign}$${amount}`;
 }
 

@@ -477,22 +477,34 @@ export function banterIfOn(banter) {
 // The ticker's commentary: [] unless the commentary is switched on (`banter` is null when it is
 // off, missing or broken). Live lines come from the site's week whose games are on the ticker
 // (matched by a shared game: the two scoreboards can be separate copies of the same week), taking
-// turns with the hand-written lines; with no such week, only the hand-written lines.
-export function tickerCommentary({ weeks, weekFiles, scoreboard, standings, league, banter }) {
+// turns with the rest: the season lines worked out from the recorded weeks (`season`, {key, text}
+// from js/season-banter.js) and the hand-written lines. While a week is live, its live standings
+// speak for the leader and last place, so the season's "s-first" / "s-last" lines stay out.
+export function tickerCommentary({ weeks, weekFiles, scoreboard, standings, league, banter, season = [] }) {
   if (!banter) return [];
   const ids = new Set((scoreboard?.games ?? []).map((g) => g.id));
   const week = weeks.find((w) => !w.recorded && w.result && w.scoreboard?.games?.some((g) => ids.has(g.id))) ?? null;
   const weekFile = week ? weekFiles.find((f) => f.season === week.season && f.week === week.week) ?? null : null;
+  const live = Boolean(weekFile);
+  season = season.filter((l) => !(live && (l.key === "s-first" || l.key === "s-last"))).map((l) => (typeof l === "string" ? l : l.text));
+  const written = listOf(banter.lines);
+  const both = [];
+  for (let i = 0; i < Math.max(season.length, written.length); i++) {
+    if (i < season.length) both.push(season[i]);
+    if (i < written.length) both.push(written[i]);
+  }
+  banter = { ...banter, lines: both };
   return banterPool({ week: weekFile ? week : null, result: weekFile ? week.result : null, standings, league, weekFile, banter }).map((l) => l.text);
 }
 
-// A reminder for the scorekeeper: the hand-written lines quote the season through
-// "through_week"; once a later week is recorded they are out of date. null when they are current
-// (or the commentary is off).
+// A reminder for the scorekeeper: hand-written lines that quote running season numbers say so
+// with "through_week"; once a later week is recorded they are out of date. Without
+// "through_week" the hand-written lines are timeless (jokes and past weeks): no reminder. null
+// when they are current (or the commentary is off).
 export function banterStale(banter, latestRecorded) {
   if (banter?.on !== true || !Number.isInteger(latestRecorded)) return null;
   const through = banter.through_week;
-  if (Number.isInteger(through) && through >= latestRecorded) return null;
+  if (through === undefined || (Number.isInteger(through) && through >= latestRecorded)) return null;
   return `the ticker commentary (data/banter.json) is written through Week ${through ?? "?"}, but Week ${latestRecorded} is recorded: refresh its lines and "through_week", or switch it off ("on": false)`;
 }
 
