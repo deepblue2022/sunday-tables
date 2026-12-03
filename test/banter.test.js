@@ -130,7 +130,11 @@ test("piling-up situations are capped: at most 6 zero lines and 1 all-zero colum
   const l = run({});
   const zeros = l.filter((x) => /DNP|0 points|clean 0|got exactly what they paid for|put up a 0/.test(x));
   assert.equal(zeros.length, 6);
-  assert.equal(l.filter((x) => /nobody has a point|0 across the board/.test(x)).length, 1);
+  // ...but every game is over, so no "games are under way" column line
+  assert.equal(l.filter((x) => /nobody has a point|0 across the board/.test(x)).length, 0);
+  // with one player still to play in every column: one all-zero line, not seven
+  const states = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((i) => [`L-JD-${i}`, "live"]));
+  assert.equal(run({ states }).filter((x) => /nobody has a point|0 across the board/.test(x)).length, 1);
 });
 
 test("lines are stable from one refresh to the next and never repeat", () => {
@@ -269,4 +273,28 @@ test("the nobody-else line: 20 points or more, played or playing, at most two", 
   }
   const many = run({ team: { Art: [30, 1, 1, 1, 1], JD: [25, 1, 1, 1, 1], Kevin: [21, 1, 1, 1, 1], Mxue: [24, 1, 1, 1, 1] } });
   assert.equal(solos(many).length, 2);
+});
+
+const RACE = /knife fight|apart in|dead level in|ends up on top|Team table is a race|points between|Dead level between/;
+test("race lines need someone still to play: two finished players are not 'a race', whatever else is on", () => {
+  // Lightning column 2: Kevin 20, JD 19, both final; another owner's player in that column still to play
+  const done = run({ light: column(2, { Kevin: 20, JD: 19 }), states: { ...onlyColumn(2), "L-Art-2": "not_started" } });
+  assert.ok(!done.some((l) => RACE.test(l) && /Kevin|JD/.test(l)), done.join("\n"));
+  // JD's player still on the field: now it is a race
+  const live = run({ light: column(2, { Kevin: 20, JD: 19 }), states: { ...onlyColumn(2), "L-JD-2": "live" } });
+  assert.ok(live.some((l) => RACE.test(l)), live.join("\n"));
+  // Team table: Art 50 and JD 47 with all their players done, Kevin still to play -> no race line
+  const team = run({ team: { Art: [10, 10, 10, 10, 10], JD: [10, 10, 10, 10, 7] }, states: { "T-Kevin-0": "not_started" } });
+  assert.ok(!team.some((l) => /Team table is a race|between Art and JD/.test(l)), team.join("\n"));
+  const teamLive = run({ team: { Art: [10, 10, 10, 10, 10], JD: [10, 10, 10, 10, 7] }, states: { "T-JD-4": "live" } });
+  assert.ok(teamLive.some((l) => /Team table is a race|between Art and JD/.test(l)), teamLive.join("\n"));
+});
+
+test("the week's money: 'on pace' and 'and counting' only while the week is being played", () => {
+  const big = { team: { Art: [30, 30, 30, 30, 30] }, light: column(1, { Art: 40 }) };
+  const final = run(big);
+  assert.ok(!final.some((l) => /on pace|and counting|already planning/.test(l)), final.join("\n"));
+  assert.ok(final.some((l) => /Art finished up \$\d+ this week|Art: \+\$\d+ this week/.test(l)), final.join("\n"));
+  const live = run({ ...big, states: { "T-Kevin-0": "live" } });
+  assert.ok(live.some((l) => /Art is up \$|Art is \$\d+ up|Art: \+\$/.test(l)), live.join("\n"));
 });

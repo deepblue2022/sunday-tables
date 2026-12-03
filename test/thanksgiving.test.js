@@ -280,6 +280,11 @@ test("Thanksgiving Day pool commentary: leader and close race, a tie down to the
     for (const o of OWNERS.filter((o) => o !== "JD")) wf.thanksgiving_table.rosters[o][3] = { ...wf.thanksgiving_table.rosters.Art[3] };
   });
   has(flop, /JD would like to say grace|JD passed and is now insufferable/);
+  // a close pool race between two finished lineups (someone else still playing) is not a race
+  const doneRace = lines({ pts: { Art: [20, 10, 10, 10, 10], Kevin: [20, 10, 10, 10, 7] }, states: { "G-Mxue-0": "live" } });
+  hasNot(doneRace, /Thanksgiving Day pool race|Just 3 between/);
+  // two finished lineups level, someone else still playing: no "may come down to" line
+  hasNot(lines({ pts: { Art: [20, 10, 10, 10, 10], Kevin: [20, 10, 10, 10, 10] }, states: { "G-Mxue-0": "live" } }), /may come down to the kickers|are tied on 60/);
   // not Thanksgiving week: no pool lines
   const { weekFile, playersById } = build({ Art: [10, 10, 10, 10, 10] });
   hasNot(liveBanter({ result: scoreWeek(weekFile, playersById, league), standings: null, league, weekFile }), /Thanksgiving/);

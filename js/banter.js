@@ -14,6 +14,10 @@ const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) |
 const PLAYED = ["live", "final"];
 // a list of lines from data/banter.json, ignoring anything that isn't one
 const listOf = (v) => (Array.isArray(v) ? v.filter((l) => typeof l === "string" && l.trim()) : []);
+// Lines about what could still happen need a player still to play: being played, or not started yet
+// (or not settled). A race between two finished players is over, whatever else is still on.
+const TO_PLAY = ["live", "not_started", "unknown"];
+const toPlay = (c) => TO_PLAY.includes(c?.state);
 const isZero = (c) => (c.state === "final" && c.points === 0) || c.state === "dnp";
 
 // Lines about the week on screen. `result` is scoreWeek's output, `standings` the standings
@@ -66,8 +70,8 @@ export function liveBanter({ result, standings = null, league, weekFile, extra =
     const player = short(first.cell.name);
     if (col.started && margin > 0) leads[first.owner] = [...(leads[first.owner] ?? []), col.name];
 
-    // a close race still being played
-    if (col.provisional && col.started && margin <= 2 && first.cell.points > 0 && PLAYED.includes(second.cell.state)) {
+    // a close race still being played: one of the two players is still on the field
+    if (col.started && margin <= 2 && first.cell.points > 0 && PLAYED.includes(second.cell.state) && (toPlay(first.cell) || toPlay(second.cell))) {
       add(`close|${col.name}`, [
         `${col.name}: ${short(first.cell.name)} ${first.cell.points}, ${short(second.cell.name)} ${second.cell.points}. Every point is worth ${money(perPoint)} to whoever ends up on top.`,
         `${col.name} is a knife fight: ${name(first.owner)} ${first.cell.points}, ${name(second.owner)} ${second.cell.points}. Somebody do something.`,
@@ -94,12 +98,12 @@ export function liveBanter({ result, standings = null, league, weekFile, extra =
       add(`big|${col.name}|${first.owner}`, [
         `${player} has dropped ${first.cell.points} for ${leader}. Somebody check on the rest of the ${col.name} column.`,
         `${first.cell.points} from ${player}. ${leader} is pretending this was the plan all along.`,
-        `${player}: ${first.cell.points} points${col.provisional ? " and counting" : ""}. ${leader} would like to thank the academy.`,
+        `${player}: ${first.cell.points} points${first.cell.state === "live" ? " and counting" : ""}. ${leader} would like to thank the academy.`,
       ]);
     } else if (col.started && margin >= 10 && PLAYED.includes(first.cell.state)) {
       add(`run|${col.name}|${first.owner}`, [
         `${leader}'s ${player} has ${first.cell.points} in ${col.name}. The rest of the ${col.name} column is just paying the bill.`,
-        `${col.name} is ${leader}'s${col.provisional ? " to lose" : ""}: ${player} is up ${margin} on the field. That's ${money(margin * league.lightningCentsPerPoint)} from each of you.`,
+        `${col.name} is ${leader}'s${ranked.some((r) => toPlay(r.cell)) ? " to lose" : ""}: ${player} is up ${margin} on the field. That's ${money(margin * league.lightningCentsPerPoint)} from each of you.`,
         `${player} has ${first.cell.points} for ${leader}. Everyone else in ${col.name}, please form an orderly queue.`,
         `${leader} leads ${col.name} by ${margin}. The other ${others} are competing for second place, which pays nothing.`,
       ]);
@@ -117,7 +121,7 @@ export function liveBanter({ result, standings = null, league, weekFile, extra =
       ]);
     }
     // everyone level on 0 after games have started
-    if (col.started && first.cell.points === 0 && ranked.some((r) => PLAYED.includes(r.cell.state))) {
+    if (col.started && first.cell.points === 0 && ranked.some((r) => PLAYED.includes(r.cell.state)) && ranked.some((r) => toPlay(r.cell))) {
       addCapped("nil", 1, `nil|${col.name}`, [
         `${col.name}: games are under way and nobody has a point. Riveting stuff.`,
         `${col.name} is still 0 across the board. ${everyone} owners, no ideas.`,
@@ -204,7 +208,8 @@ export function liveBanter({ result, standings = null, league, weekFile, extra =
             ],
       );
     }
-    if (result.team.provisional && t1.total - t2.total <= 5 && t1.total > 0) {
+    const teamToPlay = (key) => result.team.rows[key].players.some(toPlay);
+    if (result.team.provisional && t1.total - t2.total <= 5 && t1.total > 0 && (teamToPlay(t1.key) || teamToPlay(t2.key))) {
       add(`teamclose|${t1.key}|${t2.key}`, [
         `The Team table is a race: ${name(t1.key)} ${t1.total}, ${name(t2.key)} ${t2.total}. ${pot} says somebody's going to be very annoying tonight.`,
         `${t1.total - t2.total === 0 ? "Dead level" : `Just ${t1.total - t2.total} points`} between ${name(t1.key)} and ${name(t2.key)} for the ${pot} pot. Nails, meet teeth.`,
@@ -236,13 +241,14 @@ export function liveBanter({ result, standings = null, league, weekFile, extra =
           `Thanksgiving Day pool: ${name(g1.key)} on top with ${g1.total}. ${name(g2.key)} is ${g1.total - g2.total} back and eyeing the drumstick.`,
           `${name(g1.key)} leads the Thanksgiving Day pool with ${g1.total}. Everyone else is just here for the pie.`,
         ]);
-        if (g1.total - g2.total <= 5) {
+        const poolToPlay = (key) => tg.rows[key].players.some((c, i) => i !== kick && toPlay(c));
+        if (g1.total - g2.total <= 5 && (poolToPlay(g1.key) || poolToPlay(g2.key))) {
           add(`tgclose|${g1.key}|${g2.key}`, [
             `Thanksgiving Day pool race: ${name(g1.key)} ${g1.total}, ${name(g2.key)} ${g2.total}. Too close to carve.`,
             `Just ${g1.total - g2.total} between ${name(g1.key)} and ${name(g2.key)} for the Thanksgiving ${pot}. Nobody leaves the table yet.`,
           ]);
         }
-      } else if (g1.total > 0) {
+      } else if (g1.total > 0 && rows.filter((r) => r.total === g1.total).some((r) => tg.rows[r.key].players.some((c, i) => i !== kick && toPlay(c)))) {
         const level = rows.filter((r) => r.total === g1.total).map((r) => name(r.key));
         add(`tglevel|${level.join("|")}`, [
           `${list(level)} are level in the Thanksgiving Day pool on ${g1.total}. ${level.length === 2 ? `It may come down to the kickers: ${kicker(rows[0].key)} vs ${kicker(rows[1].key)}` : "It may come down to the kickers"}.`,
@@ -306,18 +312,34 @@ export function liveBanter({ result, standings = null, league, weekFile, extra =
   const worst = net[0];
   const best = net[net.length - 1];
   if (worst.cents <= -4000) {
-    add(`pay|${worst.key}`, [
-      `${name(worst.key)} is on pace to hand over ${money(worst.cents)} this week. Venmo is standing by.`,
-      `${name(worst.key)}: −${money(worst.cents)} this week and counting. The league thanks you for your generosity.`,
-      `${name(worst.key)} is down ${money(worst.cents)} this week. It's not a loss, it's an investment in everyone else.`,
-    ]);
+    add(
+      `pay|${worst.key}`,
+      result.final
+        ? [
+            `${name(worst.key)} hands over ${money(worst.cents)} this week. The league thanks you for your generosity.`,
+            `${name(worst.key)} finished down ${money(worst.cents)} this week. It's not a loss, it's an investment in everyone else.`,
+          ]
+        : [
+            `${name(worst.key)} is on pace to hand over ${money(worst.cents)} this week. Venmo is standing by.`,
+            `${name(worst.key)}: −${money(worst.cents)} this week and counting. The league thanks you for your generosity.`,
+            `${name(worst.key)} is down ${money(worst.cents)} this week. It's not a loss, it's an investment in everyone else.`,
+          ],
+    );
   }
   if (best.cents >= 8000) {
-    add(`win|${best.key}`, [
-      `${name(best.key)} is up ${money(best.cents)} this week. Act humble. Nobody believes you.`,
-      `${name(best.key)} is ${money(best.cents)} up this week and already planning how to spend it.`,
-      `${name(best.key)}: +${money(best.cents)} this week. The group chat is about to be unbearable.`,
-    ]);
+    add(
+      `win|${best.key}`,
+      result.final
+        ? [
+            `${name(best.key)} finished up ${money(best.cents)} this week. Act humble. Nobody believes you.`,
+            `${name(best.key)}: +${money(best.cents)} this week. The group chat is about to be unbearable.`,
+          ]
+        : [
+            `${name(best.key)} is up ${money(best.cents)} this week. Act humble. Nobody believes you.`,
+            `${name(best.key)} is ${money(best.cents)} up this week and already planning how to spend it.`,
+            `${name(best.key)}: +${money(best.cents)} this week. The group chat is about to be unbearable.`,
+          ],
+    );
   }
 
   // ---- the live standings ----
