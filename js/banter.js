@@ -4,6 +4,7 @@
 // (no he/she): the jokes are about picks and money only.
 
 import { fmtMoney } from "./render.js";
+import { pickOrder } from "./scoring.js";
 
 const short = (name) => String(name).split(" ").filter((w) => !["Jr.", "Sr.", "II", "III", "IV"].includes(w)).pop();
 const money = (cents) => fmtMoney(Math.abs(cents)).replace("+", "");
@@ -129,6 +130,42 @@ export function liveBanter({ result, standings = null, league, weekFile, extra =
     }
   }
 
+  // the owner who chose each round's position (the pick order: round i's chooser is the i-th
+  // owner), once that column is over: won it, or finished last in it
+  const chosenBy = pickOrder(weekFile, league);
+  if (chosenBy) {
+    result.lightning.columns.forEach((col, i) => {
+      const chooser = chosenBy[i % chosenBy.length];
+      if (!col.started || col.provisional) return;
+      const cell = col.cells[chooser];
+      const lowest = Math.min(...owners.map((o) => col.cells[o.key].points));
+      if (col.winners.length === 1 && col.winners[0] === chooser) {
+        addCapped("chose", 2, `chosewon|${col.name}|${chooser}`, [
+          `${name(chooser)} chose ${col.name} as a round and won it with ${short(cell.name)}'s ${cell.points}. Called it.`,
+          `${name(chooser)} picked the position for ${col.name}, picked first, and took the column. The draft is rigged, apparently.`,
+        ]);
+      } else if (cell.points === lowest && owners.filter((o) => col.cells[o.key].points === lowest).length === 1) {
+        addCapped("chose", 2, `choselast|${col.name}|${chooser}`, [
+          `${name(chooser)} chose ${col.name} as a round, picked first, and finished last in it. Bold call.`,
+          `${name(chooser)} named ${col.name}, had first pick, and still came last in it with ${cell.points}. The draft giveth nothing.`,
+        ]);
+      }
+    });
+  }
+
+  // negative points (they count: RULES.md rule 2)
+  for (const col of result.lightning.columns) {
+    for (const o of owners) {
+      const c = col.cells[o.key];
+      if (c.points < 0 && PLAYED.includes(c.state)) {
+        addCapped("neg", 1, `neg|${col.name}|${o.key}|${c.id}`, [
+          `${short(c.name)} is on ${c.points} for ${o.display} in ${col.name}. Negative points count here. ${o.display} found out the hard way.`,
+          `${o.display}'s ${short(c.name)}: ${c.points}. Not zero. Less than zero. That takes effort.`,
+        ]);
+      }
+    }
+  }
+
   // one owner leading several columns
   for (const [owner, cols] of Object.entries(leads)) {
     if (cols.length >= 3) {
@@ -179,6 +216,25 @@ export function liveBanter({ result, standings = null, league, weekFile, extra =
       }
     }
   }
+  // a player on every Team table but one: the owner without that player feels it (or looks smart)
+  const teamHas = {};
+  for (const o of owners) for (const c of result.team.rows[o.key].players) (teamHas[c.id] ??= { cell: c, who: new Set() }).who.add(o.key);
+  for (const { cell, who } of Object.values(teamHas)) {
+    if (who.size !== owners.length - 1) continue;
+    const missing = owners.find((o) => !who.has(o.key));
+    if (cell.points >= 20 && PLAYED.includes(cell.state)) {
+      addCapped("teammiss", 1, `teammiss|${cell.id}|${missing.key}`, [
+        `${short(cell.name)} has ${cell.points}${cell.state === "live" ? " and counting" : ""} and is on ${others} Team tables. ${missing.display}'s is the ${word(owners.length) === "seven" ? "seventh" : "other one"}.`,
+        `Everyone but ${missing.display} has ${short(cell.name)} on the Team table. ${short(cell.name)}: ${cell.points}. ${missing.display} is doing the math.`,
+      ]);
+    } else if (cell.state === "final" && cell.points <= 3) {
+      addCapped("teammiss", 1, `teamflop|${cell.id}|${missing.key}`, [
+        `Everyone but ${missing.display} had ${short(cell.name)} on the Team table, and ${short(cell.name)} gave them ${cell.points}. ${missing.display} would like a word.`,
+        `${others.replace(/^./, (c) => c.toUpperCase())} Team tables rode ${short(cell.name)} to ${cell.points}. ${missing.display} passed and is now insufferable.`,
+      ]);
+    }
+  }
+
   const sig = (key) => result.team.rows[key].players.map((c) => c.id).sort().join(",");
   const twins = owners.filter((o, i) => owners.some((p, j) => j !== i && sig(p.key) === sig(o.key)));
   if (twins.length >= 2) {
@@ -358,8 +414,37 @@ export function liveBanter({ result, standings = null, league, weekFile, extra =
     // the season's winner picks the lunch restaurant (data/banter.json "on_first")
     const firstLine = listOf(extra.onFirst?.[first.key]);
     if (firstLine.length) add(`lunch|${first.key}`, firstLine);
+    // the gap at the bottom: how far last place is from getting out of it
+    const nextUp = order[1];
+    const gap = standings.totals[nextUp.key] - standings.totals[last.key];
+    if (gap >= 30000) {
+      add(`gap|${last.key}|${nextUp.key}`, [
+        `${last.display} is ${money(gap)} behind ${nextUp.display} at the bottom. The steakhouse can see the gap from here.`,
+        `Getting out of last would take ${last.display} ${money(gap)}. That's a lot of seafood towers.`,
+      ]);
+    } else if (gap <= 5000) {
+      add(`gapclose|${last.key}|${nextUp.key}`, [
+        `Only ${money(gap)} between ${last.display} and ${nextUp.display} at the bottom. Lunch is up for grabs.`,
+        `${nextUp.display} is ${money(gap)} clear of last place. The Caymus is watching.`,
+      ]);
+    }
     // places changing hands compared with the settled standings (before this week)
     if (standings.base) {
+      for (const o of owners) {
+        const was = standings.base[o.key];
+        const now = standings.totals[o.key];
+        if (was < 0 && now > 0) {
+          addCapped("black", 2, `black|${o.key}`, [
+            `${o.display} is back in the black for the season, at ${fmtMoney(now)}. If it ends now.`,
+            `${o.display} has climbed out of the red: ${fmtMoney(was)} before this week, ${fmtMoney(now)} now.`,
+          ]);
+        } else if (was > 0 && now < 0) {
+          addCapped("black", 2, `red|${o.key}`, [
+            `${o.display} has slipped into the red for the season, at ${fmtMoney(now)}. Painful.`,
+            `${o.display} started the week at ${fmtMoney(was)} and is now ${fmtMoney(now)} for the season. That escalated.`,
+          ]);
+        }
+      }
       const settled = [...owners].sort((a, b) => standings.base[a.key] - standings.base[b.key]);
       const wasFirst = settled[settled.length - 1];
       const wasLast = settled[0];

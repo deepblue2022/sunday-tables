@@ -298,3 +298,42 @@ test("the week's money: 'on pace' and 'and counting' only while the week is bein
   const live = run({ ...big, states: { "T-Kevin-0": "live" } });
   assert.ok(live.some((l) => /Art is up \$|Art is \$\d+ up|Art: \+\$/.test(l)), live.join("\n"));
 });
+
+test("the owner who chose a round: a line for winning it or coming last in it, once the column is over", () => {
+  const order = ["Vince", "Art", "Galli", "Kevin", "JohnO", "Mxue", "JD"]; // round 2 (QB2) chosen by Art
+  const withOrder = (wf) => (wf.lightning_table.pick_order = order);
+  // QB2 is column 1: Art wins it
+  const won = run({ light: column(1, { Art: 30, Kevin: 10, Mxue: 5, Vince: 5, Galli: 5, JD: 5, JohnO: 5 }), edit: withOrder });
+  about(won, "Art", "QB2");
+  assert.ok(won.some((l) => /Art (chose QB2 as a round and won it|picked the position for QB2)/.test(l)), won.join("\n"));
+  // Art alone last in QB2
+  const last = run({ light: column(1, { Art: 1, Kevin: 10, Mxue: 5, Vince: 5, Galli: 5, JD: 5, JohnO: 5 }), edit: withOrder });
+  assert.ok(last.some((l) => /Art (chose QB2 as a round, picked first, and finished last|named QB2, had first pick, and still came last)/.test(l)), last.join("\n"));
+  // still being played, or no pick order: nothing
+  const live = run({ light: column(1, { Art: 30 }), states: { "L-Kevin-1": "live" }, edit: withOrder });
+  assert.ok(!live.some((l) => /chose QB2|picked the position for QB2/.test(l)));
+  assert.ok(!run({ light: column(1, { Art: 30 }) }).some((l) => /chose|picked the position/.test(l)));
+});
+
+test("negative points get a line", () => {
+  const l = run({ light: column(3, { Kevin: -1, Art: 5 }) });
+  assert.ok(l.some((x) => /-1|−1/.test(x) && /Kevin/.test(x) && /Negative points count|Less than zero/.test(x)), l.join("\n"));
+});
+
+test("a player on every Team table but one: big game or flop, the seventh owner is named", () => {
+  const shareWith = (n) => (wf) => {
+    for (const o of OWNERS.filter((o) => o !== "JohnO")) wf.team_table.rosters[o][1] = { ...wf.team_table.rosters.Art[1] };
+  };
+  const big = run({ team: { Art: [0, 42, 0, 0, 0] }, edit: shareWith() });
+  assert.ok(big.some((l) => /JohnO's is the seventh|Everyone but JohnO has/.test(l)), big.join("\n"));
+  const flop = run({ team: { Art: [0, 2, 0, 0, 0] }, edit: shareWith() });
+  assert.ok(flop.some((l) => /JohnO would like a word|JohnO passed and is now insufferable/.test(l)), flop.join("\n"));
+});
+
+test("season standings: the gap at the bottom, and owners crossing zero this week", () => {
+  const wide = run({ team: { Art: [10, 10, 10, 10, 10] }, st: standings({ Vince: -100000, Kevin: -13600, JD: 56000 }, { Vince: -90000, Kevin: 5000, JD: 50000, Art: -5000 }) });
+  assert.ok(wide.some((l) => /Vince is \$864 behind Kevin|would take Vince \$864/.test(l)), wide.join("\n"));
+  assert.ok(wide.some((l) => /Kevin (has slipped into the red|started the week at \+\$50)/.test(l)), wide.join("\n"));
+  const close = run({ team: { Art: [10, 10, 10, 10, 10] }, st: standings({ Vince: -20000, Kevin: -18000 }) });
+  assert.ok(close.some((l) => /\$20 between Vince and Kevin|Kevin is \$20 clear of last/.test(l)), close.join("\n"));
+});
