@@ -4,8 +4,7 @@ Seven owners: Art, Mxue, Vince, Kevin, Galli, JD, JohnO. Every week each owner f
 the **Team table** and the **Lightning table**. The site shows them live and keeps the money.
 
 ## 1. Weekly picks
-- **The commissioner (Vince)** runs the weekly draft on the day of the week's first game, records the picks
-  and emails out the lineups. The scorekeeper (Mxue) puts them on this site and keeps the scores.
+- Picks are made on the day of the first game of the week.
 - **Tight ends count as WR:** a tight end can be picked in any WR spot, on either table.
 - **Lineups lock when the week's first game kicks off**, whatever day that is, good or bad. Any
   discrepancy in a posted table must be raised and settled before then (so the tables are posted before
