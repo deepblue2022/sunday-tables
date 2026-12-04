@@ -134,12 +134,12 @@ export function seasonBanter({ weekFiles, league, baseline, banter = null }) {
   if (sk && owners.includes(sk)) {
     const t = totals[sk];
     if (sk === first && firstAlone) {
-      add(`s-scorekeeper|first`, [`${name(sk)} keeps the scores, writes up the rules, runs the site and is first. The league would like an audit.`]);
+      add(`s-scorekeeper|first`, [`${name(sk)} keeps the scores, runs the site and is first. The league would like an audit.`]);
     } else if (t > 0) {
       const tiedFirst = t === totals[first];
       add(`s-scorekeeper|money`, [
-        `${name(sk)} keeps the scores, writes up the rules and runs the site, and is in the money at ${fmtMoney(t)}. The league would still like an audit.`,
-        ...(tiedFirst ? [] : [`${name(sk)}: scorekeeper, rulebook editor, site builder, and still not first. Some jobs don't come with perks.`]),
+        `${name(sk)} keeps the scores and runs the site, and is in the money at ${fmtMoney(t)}. The league would still like an audit.`,
+        ...(tiedFirst ? [] : [`${name(sk)}: scorekeeper, site builder, and still not first. Some jobs don't come with perks.`]),
       ]);
     } else {
       add(`s-scorekeeper|down`, [`${name(sk)} keeps the scores and is ${t === 0 ? "dead even" : fmtMoney(t)} for the season. The arithmetic is fine; the picks are another matter.`]);

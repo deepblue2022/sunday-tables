@@ -26,7 +26,7 @@ test("through Week 12: the lines match the recorded data", () => {
   const l = gen(12);
   has(l, /^Vince finished Week 12 in last place, at −\$1,003\./);
   has(l, /^JD leads the season at \+\$560 after Week 12, with 4 Team pots\./);
-  has(l, /^Mxue keeps the scores.*in the money at \+\$104|^Mxue: scorekeeper, rulebook editor, site builder, and still not first/);
+  has(l, /^Mxue keeps the scores.*in the money at \+\$104|^Mxue: scorekeeper, site builder, and still not first/);
   has(l, /Kevin and JD have each made 16 Team-table picks this season that nobody else made/);
   has(l, /Only 2 of Mxue's Team-table picks this season were ones nobody else made/);
   has(l, /^Jahmyr Gibbs: on Art's Team table in 11 of 12 weeks, Mxue's and Vince's in 10, Galli's in 9\./);
@@ -86,7 +86,7 @@ test("ties stay quiet: shared last place, shared first place", () => {
   const w12 = files.at(-1);
   for (const p of w12.lightning_table.rosters.Mxue) w12.recorded.players[p.id] = { ...w12.recorded.players[p.id], points: 200, state: "final" };
   const l = seasonBanter({ weekFiles: files, league, baseline, banter });
-  has(l, /^Mxue keeps the scores, writes up the rules, runs the site and is first\. The league would like an audit\./);
+  has(l, /^Mxue keeps the scores, runs the site and is first\. The league would like an audit\./);
   has(l, /^Mxue leads the season/);
 });
 
