@@ -111,6 +111,13 @@ does quote running season numbers, add `"through_week": <week>` and `npm run sco
 recorded. `"notes_for_writers"` holds the league facts the lines are written from (lunch history and so on);
 the site doesn't show them.
 
+**Versions and What's new:** `data/whats-new.json` lists the site's versions, newest first, and the page
+shows the latest one in the footer with a "What's new" list (a dot until each viewer has opened it). Numbers
+are major.minor.fix: a change people would notice moves the middle number (1.10.0 to 1.11.0) and gets a
+new entry with a line or two in plain words; a fix nobody would notice moves the last number (1.11.0 to
+1.11.1) or needs no entry. An entry's optional `"ticker"` line shows in the live ticker for a week after its
+date.
+
 **Adding a past week** (before the starting totals in `data/baseline.json`): do steps 2-4, check the week's
 settlement against the old spreadsheet, subtract it from the baseline totals, set `through_week` one lower,
 then record the week. `resolve` uses the team each player played for that week, so traded players score correctly.

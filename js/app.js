@@ -7,6 +7,8 @@ import { seasonBanter } from "./season-banter.js";
 import { analyticsFacts } from "./analytics.js";
 import { pickOrder } from "./scoring.js";
 import { rulesHtml } from "./rules.js";
+import { cardShareText, weekShareText, shareText, siteLink } from "./share.js";
+import { latestVersion, hasUnseen, tickerNote, whatsNewHtml } from "./whatsnew.js";
 
 // The fun facts (including the luck and close-call analytics) only change when the data files
 // do, so they are worked out once per load of the data (the ticker asks every few seconds).
@@ -69,7 +71,10 @@ async function loadData() {
   // Switched off or broken, the ticker just shows the scores and the fun facts. It loads alongside
   // the week files; if it can't be loaded this time, the copy already loaded stays.
   const banter = getData("data/banter.json").then(banterIfOn, () => state?.banter ?? null);
+  // the version list for "What's new" (optional too: the copy already loaded stays)
+  const versions = getData("data/whats-new.json").then((d) => (whatsNew = d), () => whatsNew);
   const weekFiles = await Promise.all(index.map((w) => keptRecorded(w, state) ?? getData(weekPath(w))));
+  await versions;
   return { league, baseline, weekFiles, banter: await banter };
 }
 
@@ -119,6 +124,9 @@ function render(dataProblem) {
   if (picked !== null && !model.weeks.some((w) => w.week === picked)) picked = null;
   const selected = picked ?? model.defaultWeek;
   const week = model.weeks.find((w) => w.week === selected) ?? null;
+  shownWeek = week;
+  showVersion();
+  $("share-week").hidden = !weekShareText(week, league); // nothing to share before kickoff
 
   $("league").textContent = league.name ?? "Sunday Tables";
   setHtml("week", model.weeks.map((w) => `<option value="${esc(w.week)}">Week ${esc(w.week)}</option>`).join(""));
@@ -176,7 +184,10 @@ function comments(scoreboard) {
     } catch {
       // a commentary problem never stops the scores
     }
-    return mixComments(seasonInsights().facts, banter);
+    // the latest version's note leads, for a week after it comes out (site news, not banter: it
+    // shows with the commentary switched off too)
+    const note = tickerNote(whatsNew);
+    return [...(note ? [note] : []), ...mixComments(seasonInsights().facts, banter)];
   });
   return keptComments.list;
 }
@@ -373,6 +384,84 @@ $("rules-open").addEventListener("click", showRules);
 $("rules").addEventListener("click", (e) => {
   if (e.target === $("rules") || e.target.closest?.("[data-close]")) $("rules").close();
 });
+
+// ---------- Version and "What's new" ----------
+// data/whats-new.json; the dot shows until this viewer has opened the list at the latest version
+// (remembered on this device only).
+let whatsNew = null;
+const SEEN_KEY = "sundayTablesSeenVersion";
+const seenVersion = () => {
+  try {
+    return localStorage.getItem(SEEN_KEY);
+  } catch {
+    return null;
+  }
+};
+function showVersion() {
+  const v = latestVersion(whatsNew);
+  $("version").textContent = v ? `Sunday Tables v${v}` : "Sunday Tables";
+  $("whatsnew-open").hidden = !v;
+  $("whatsnew-dot").hidden = !hasUnseen(whatsNew, seenVersion());
+}
+$("whatsnew-open").addEventListener("click", () => {
+  setHtml("whatsnew-body", whatsNewHtml(whatsNew));
+  $("whatsnew").showModal();
+  $("whatsnew-body").scrollTop = 0;
+  try {
+    localStorage.setItem(SEEN_KEY, latestVersion(whatsNew) ?? "");
+  } catch {
+    // private mode or storage blocked: the dot just shows again next time
+  }
+  $("whatsnew-dot").hidden = true;
+});
+$("whatsnew").addEventListener("click", (e) => {
+  if (e.target === $("whatsnew") || e.target.closest?.("[data-close]")) $("whatsnew").close();
+});
+
+// ---------- Sharing to the group chat ----------
+let shownWeek = null; // the week on screen, for "Share this week"
+let toastTimer = null;
+// A short note ("Copied") above everything, the stats card included (a popover is in the top layer).
+function toast(message) {
+  const el = $("toast");
+  // inside an open stats card, so it isn't inert behind it (and gets announced)
+  (document.querySelector("dialog[open]") ?? document.body).append(el);
+  el.textContent = "";
+  try {
+    if (!el.matches(":popover-open")) el.showPopover();
+  } catch {
+    // no popover support: it shows as a plain element while it has text
+  }
+  // the text after it is showing, so screen readers announce it
+  requestAnimationFrame(() => (el.textContent = message));
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    try {
+      el.hidePopover();
+    } catch {
+      // no popover support
+    }
+    el.textContent = "";
+  }, 3500);
+}
+async function share(text) {
+  if (!text) return;
+  const how = await shareText(text, { url: siteLink(location) });
+  if (how === "copied") toast("Copied: paste it in the group chat");
+  else if (how === "failed") toast("Couldn't share or copy from this browser");
+}
+// the ticker: the line on show (a score or a comment)
+$("quip-share").addEventListener("click", () => {
+  const item = tickerList.length ? tickerList[quipTurn % tickerList.length] : null;
+  share(item?.text);
+});
+// the stats card: that player's line
+$("card-share").addEventListener("click", () => {
+  const found = cardKey ? cardCell(cardKey) : null;
+  if (found) share(cardShareText(found.cell, found.context));
+});
+// the week on screen: everyone's money so far and who leads the pots
+$("share-week").addEventListener("click", () => share(weekShareText(shownWeek, state.league)));
 
 // Nothing can be shown at all (first load failed): say why and keep trying.
 function fatal(message) {

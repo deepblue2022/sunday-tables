@@ -168,7 +168,7 @@ export function statRows(stats) {
   return rows;
 }
 // A kicker's stat line has kicking and nothing else.
-const isKicker = (stats) => Boolean(stats && (stats.fgAtt || stats.xpAtt) && !stats.passAtt && !stats.rushAtt && !stats.rec);
+export const isKicker = (stats) => Boolean(stats && (stats.fgAtt || stats.xpAtt) && !stats.passAtt && !stats.rushAtt && !stats.rec);
 
 const STATE_LABEL = { live: "LIVE", final: "Final", dnp: "Did not play", bye: "Bye week", not_started: "Not started", unknown: "Not settled" };
 

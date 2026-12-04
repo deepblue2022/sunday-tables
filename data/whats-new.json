@@ -1,0 +1,89 @@
+{
+ "versions": [
+  {
+   "version": "1.10.0",
+   "date": "2026-12-03",
+   "notes": [
+    "Share buttons: send a ticker line, a player's stats card or the week's money to the group chat (the share icon on the ticker, Share on a stats card, \"Share this week\" under the settlement).",
+    "Version numbers, and this What's new list."
+   ],
+   "ticker": "New on the site: share buttons. Tap the share icon on the ticker to send any line to the group chat."
+  },
+  {
+   "version": "1.9.0",
+   "date": "2026-12-03",
+   "notes": [
+    "The ticker commentary now keeps itself up to date from the recorded weeks: last place, the leader, streaks, favorite picks and more.",
+    "More live commentary: the owner who chose each round, negative points, owners crossing zero for the season.",
+    "Money shows with thousands separators: −$1,003."
+   ]
+  },
+  {
+   "version": "1.8.0",
+   "date": "2026-11-25",
+   "notes": [
+    "Thanksgiving week: the Thanksgiving Day pool shows first, with its own live commentary.",
+    "Rules: lineups lock at the week's first kickoff; the Thanksgiving kicker can be from any Thanksgiving Day team."
+   ]
+  },
+  {
+   "version": "1.7.0",
+   "date": "2026-11-24",
+   "notes": [
+    "A Rules button with the league rules.",
+    "The Thanksgiving Day pool.",
+    "League commentary between the scores in the ticker.",
+    "Negative yards count (−11 rushing yards = −1 point)."
+   ]
+  },
+  {
+   "version": "1.6.0",
+   "date": "2026-11-22",
+   "notes": [
+    "The Lightning table in draft pick order, with ◆ on each round's first pick."
+   ]
+  },
+  {
+   "version": "1.5.0",
+   "date": "2026-11-19",
+   "notes": [
+    "More fun facts and season numbers in the ticker."
+   ]
+  },
+  {
+   "version": "1.4.0",
+   "date": "2026-11-19",
+   "notes": [
+    "The ticker shows every game of the week, upcoming ones included."
+   ]
+  },
+  {
+   "version": "1.3.0",
+   "date": "2026-11-16",
+   "notes": [
+    "A live score ticker pinned to the top while NFL games are on."
+   ]
+  },
+  {
+   "version": "1.2.0",
+   "date": "2026-11-12",
+   "notes": [
+    "Tap a player for their stats card; every box shows the game's state (kickoff time, live, final)."
+   ]
+  },
+  {
+   "version": "1.1.0",
+   "date": "2026-11-11",
+   "notes": [
+    "The whole season on the site: Weeks 1 to 9 recorded."
+   ]
+  },
+  {
+   "version": "1.0.0",
+   "date": "2026-11-10",
+   "notes": [
+    "The site: the Team and Lightning tables live from ESPN, the week's settlement and the season standings."
+   ]
+  }
+ ]
+}
