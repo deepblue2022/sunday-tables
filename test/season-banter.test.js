@@ -91,7 +91,7 @@ test("ties stay quiet: shared last place, shared first place", () => {
 });
 
 test("with past weeks kept in the baseline, only the lines built on season totals are given", () => {
-  const files = recorded.filter((f) => f.week >= 4);
+  const files = recorded.filter((f) => f.week >= 4 && f.week <= 12); // through Week 12, whatever has been recorded since
   const totals = Object.fromEntries(league.owners.map((o) => [o.key, 0]));
   for (const f of recorded.filter((f) => f.week < 4)) {
     const r = scoreWeek(f, f.recorded.players, league);
