@@ -1,6 +1,6 @@
 // Browser glue: load the data files, build the model (js/view.js), render it, and keep it fresh.
 import { newState, refresh, statusLine, bannerLines, checkIndex, keptRecorded } from "./view.js";
-import { renderTeamTable, renderThanksgiving, renderLightning, renderSettlement, renderStandings, renderCard, renderMock, nextSort, esc } from "./render.js";
+import { renderTeamTable, renderThanksgiving, renderLightning, renderSettlement, renderStandings, renderCard, renderMockSummary, nextSort, esc } from "./render.js";
 import { scoreItems, seasonFacts, tickerItems, hasLiveGame, itemTime, mixComments, passComments } from "./ticker.js";
 import { banterIfOn, tickerCommentary } from "./banter.js";
 import { seasonBanter } from "./season-banter.js";
@@ -153,7 +153,7 @@ function render(dataProblem) {
   // the AI's mock draft, for a week that has one
   const mock = result && weekFile?.ai_draft ? compareMock(weekFile, result, week?.players ?? {}, league) : null;
   $("mock-section").hidden = !mock;
-  setHtml("mock", mock ? renderMock(mock, weekFile, league, result, mockOwner) : "");
+  setHtml("mock", mock ? renderMockSummary(mock, weekFile, league) : "");
   // No settlement to show until some real scores have loaded.
   setHtml("settlement", week?.result ? renderSettlement(week.result, league, sorts.settlement) : "");
   setHtml(
@@ -390,15 +390,6 @@ async function showRules() {
 $("rules-open").addEventListener("click", showRules);
 $("rules").addEventListener("click", (e) => {
   if (e.target === $("rules") || e.target.closest?.("[data-close]")) $("rules").close();
-});
-
-// ---------- The AI's mock draft: whose table is showing ----------
-let mockOwner = null; // null: the first in the week's pick order
-$("mock").addEventListener("click", (e) => {
-  const k = e.target.closest?.("[data-mock-owner]")?.dataset.mockOwner;
-  if (!k) return;
-  mockOwner = k;
-  if (model) render(shownProblem);
 });
 
 // ---------- Owner pages ----------

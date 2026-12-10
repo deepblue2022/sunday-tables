@@ -1,6 +1,13 @@
 {
  "versions": [
   {
+   "version": "1.14.0",
+   "date": "2026-12-10",
+   "notes": [
+    "The week page drops the AI's table and keeps a short summary, one line per owner; tap a name for the AI's table in that owner's seat."
+   ]
+  },
+  {
    "version": "1.13.0",
    "date": "2026-12-10",
    "notes": [

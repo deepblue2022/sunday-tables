@@ -348,19 +348,15 @@ const surname = (n) => String(n).split(" ").filter((w) => !["Jr.", "Sr.", "II", 
 // picks (highlighted, with the real pick and the difference under each), everyone else as they
 // really were, and each column's leader worked out again with the AI's pick. Points only. Tabs pick
 // the owner. `mock` is compareMock()'s result and `result` the week's real scoreWeek() result.
-export function renderMock(mock, weekFile, league, result, owner, { tabs: showTabs = true, summary = true } = {}) {
-  // every owner's row, in the (valid) pick order; the tabs only for owners with AI picks
+// The Lightning table with one owner's picks swapped for the AI's (the owner pages show it).
+export function renderMock(mock, weekFile, league, result, owner) {
+  // every owner's row, in the (valid) pick order
   const order = pickOrder(weekFile, league) ?? league.owners.map((o) => o.key);
   const withPicks = order.filter((k) => mock[k]);
   const name = (k) => league.owners.find((o) => o.key === k)?.display ?? k;
   const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");
   const who = mock[owner] ? owner : withPicks[0];
   if (!who) return "";
-  const tabs = !showTabs
-    ? ""
-    : `<div class="mock-tabs" role="tablist" aria-label="Whose mock table">` +
-    withPicks.map((k) => `<button type="button" role="tab" data-mock-owner="${esc(k)}" aria-selected="${k === who}"${k === who ? ' class="on"' : ""}>${esc(name(k))}</button>`).join("") +
-    `</div>`;
   const cols = weekFile.lightning_table.columns;
   const m = mock[who];
   const byRound = Object.fromEntries(m.rounds.map((r) => [r.round, r]));
@@ -401,23 +397,44 @@ export function renderMock(mock, weekFile, league, result, owner, { tabs: showTa
     ? `<p class="pot">${esc(name(who))} with the AI's picks: no games have started yet; the points come in here as they're played.</p>`
     : `<p class="pot">${esc(name(who))} with the AI's picks: ${m.ai} points vs ${m.real} real (${signed(m.diff)}); ` +
       `top of ${wonAi} column${wonAi === 1 ? "" : "s"} instead of ${wonReal}.</p>`;
-  const made = weekFile.ai_draft?.made_at ? new Date(weekFile.ai_draft.made_at) : null;
-  const at = made && !Number.isNaN(made.getTime()) ? made.toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) : null;
-  const when = !at ? "" : draftedBeforeKickoff(weekFile.ai_draft) ? ` Picked ${at} ET, before kickoff.` : ` Picked ${at} ET (not confirmed as before kickoff).`;
   const key =
     `<p class="mock-key"><span class="ai-swatch" aria-hidden="true"></span> The AI's pick at that owner's turn, from the players still there. ` +
-    `Only that owner's picks change; everyone else's are real, so the AI's pick can be a player someone else took later in the real draft (they then share the column). Points only.${when}</p>`;
-  return tabs + `<div class="table-wrap"><table class="lightning mock"><thead>${head}</thead><tbody>${rows}</tbody></table></div>` + line + key + (summary ? mockSummary(mock, withPicks, name) : "");
+    `Only that owner's picks change; everyone else's are real, so the AI's pick can be a player someone else took later in the real draft (they then share the column). Points only.${pickedWhen(weekFile)}</p>`;
+  return `<div class="table-wrap"><table class="lightning mock"><thead>${head}</thead><tbody>${rows}</tbody></table></div>` + line + key;
+}
+
+// " Picked Thu 4:52 PM ET, before kickoff." (or not confirmed as before kickoff), or "".
+function pickedWhen(weekFile) {
+  const made = weekFile.ai_draft?.made_at ? new Date(weekFile.ai_draft.made_at) : null;
+  const at = made && !Number.isNaN(made.getTime()) ? made.toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) : null;
+  return !at ? "" : draftedBeforeKickoff(weekFile.ai_draft) ? ` Picked ${at} ET, before kickoff.` : ` Picked ${at} ET (not confirmed as before kickoff).`;
+}
+
+// The week page's AI section: one line per owner, each name linking to the owner page that has
+// their AI table. Before any of the games it just says the AI has picked.
+export function renderMockSummary(mock, weekFile, league) {
+  const order = pickOrder(weekFile, league) ?? league.owners.map((o) => o.key);
+  const withPicks = order.filter((k) => mock[k]);
+  if (!withPicks.length) return "";
+  const name = (k) => league.owners.find((o) => o.key === k)?.display ?? k;
+  const link = (k) => `<a class="owner-link" href="#owner/${encodeURIComponent(k)}">${esc(name(k))}</a>`;
+  const started = withPicks.some((k) => mock[k].rounds.some((r) => !showsDash(r.ai.state) || !showsDash(r.real.state)));
+  if (!started) {
+    return `<p class="mock-key">The AI has made a pick at every owner's Lightning turn, from the players still there.${pickedWhen(weekFile)} ` +
+      `No games have started yet. Tap a name to see the AI in that owner's seat: ${withPicks.map(link).join(", ")}.</p>`;
+  }
+  return mockSummary(mock, withPicks, link) +
+    `<p class="mock-key">Tap a name to see the AI's table in that owner's seat. Points only.${pickedWhen(weekFile)}</p>`;
 }
 
 // After the week (or so far): one line per owner, most improved by the AI first.
-function mockSummary(mock, order, name) {
+function mockSummary(mock, order, link) {
   const lines = [...order]
     .sort((a, b) => mock[b].diff - mock[a].diff)
     .map((k) => {
       const m = mock[k];
       const verdict = m.diff > 0 ? `the AI would have scored ${m.diff} more` : m.diff < 0 ? `beat the AI by ${-m.diff}` : "level with the AI";
-      return `<li><strong>${esc(name(k))}</strong>: ${verdict} (${m.real} vs ${m.ai}); AI better in ${m.aiBetter} of ${m.rounds.length} round${m.rounds.length === 1 ? "" : "s"}</li>`;
+      return `<li><strong>${link(k)}</strong>: ${verdict} (${m.real} vs ${m.ai}); AI better in ${m.aiBetter} of ${m.rounds.length} round${m.rounds.length === 1 ? "" : "s"}</li>`;
     });
   const done = order.every((k) => mock[k].done);
   return `<h3 class="mock-sum">${done ? "Real vs AI" : "Real vs AI so far"}</h3><ul class="owner-list">${lines.join("")}</ul>`;

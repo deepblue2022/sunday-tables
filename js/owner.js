@@ -68,7 +68,7 @@ export function ownerProfile({ owner, weekFiles, league, baseline, current = nul
     const mock = all?.[owner];
     if (mock?.rounds.length) {
       ai.push({ week: f.week, ...mock });
-      aiTables.unshift({ week: f.week, live: false, html: renderMock(all, f, league, r, owner, { tabs: false, summary: false }) });
+      aiTables.unshift({ week: f.week, live: false, html: renderMock(all, f, league, r, owner) });
     }
   }
   const weekly = p.weekly;
@@ -82,7 +82,7 @@ export function ownerProfile({ owner, weekFiles, league, baseline, current = nul
   const cf = current?.weekFile;
   if (cf?.ai_draft && !cf.recorded && current.result && !aiTables.some((t) => t.week === cf.week)) {
     const all = compareMock(cf, current.result, current.players ?? {}, league);
-    if (all?.[owner]) aiTables.unshift({ week: cf.week, live: true, html: renderMock(all, cf, league, current.result, owner, { tabs: false, summary: false }) });
+    if (all?.[owner]) aiTables.unshift({ week: cf.week, live: true, html: renderMock(all, cf, league, current.result, owner) });
   }
   const aiRounds = ai.flatMap((w) => w.rounds.map((r) => ({ week: w.week, ...r })));
   return {

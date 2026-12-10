@@ -163,14 +163,11 @@ p .note { display: inline; margin-right: 6px; }
 .mock-key { margin: 6px 2px 0; font-size: 13px; color: var(--muted); }
 td.diff.pos { color: var(--pos); }
 td.diff.neg { color: var(--neg); }
-#mock td.cell, .owner-mock td.cell { padding: 8px 14px 8px 10px; vertical-align: top; }
-#mock .cell .pname, #mock .cell .pts, .owner-mock .cell .pname, .owner-mock .cell .pts { display: block; }
-#mock td.cell.ai, .owner-mock td.cell.ai { background: color-mix(in srgb, var(--quip) 16%, var(--card)); box-shadow: inset 0 0 0 2px var(--quip); }
-#mock .cell .ai-pts, .owner-mock .cell .ai-pts { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; }
-#mock tr.ai-row th, .owner-mock tr.ai-row th { color: var(--quip); }
-.mock-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
-.mock-tabs button { min-height: 36px; padding: 4px 12px; font-size: 15px; }
-.mock-tabs button.on { background: var(--quip); border-color: var(--quip); color: #fff; }
+.owner-mock td.cell { padding: 8px 14px 8px 10px; vertical-align: top; }
+.owner-mock .cell .pname, .owner-mock .cell .pts { display: block; }
+.owner-mock td.cell.ai { background: color-mix(in srgb, var(--quip) 16%, var(--card)); box-shadow: inset 0 0 0 2px var(--quip); }
+.owner-mock .cell .ai-pts { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.owner-mock tr.ai-row th { color: var(--quip); }
 .ai-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px;
   background: color-mix(in srgb, var(--quip) 16%, var(--card)); box-shadow: inset 0 0 0 2px var(--quip); }
 /* The Rules popup: like the stats card, but big; the rules scroll inside it, the heading stays. */
@@ -219,6 +216,7 @@ button.share-btn { display: inline-flex; align-items: center; gap: 6px; margin-t
 /* Owner pages (#owner/<name>): the week's tables step aside for one owner's season. */
 a.owner-link { color: inherit; text-decoration: none; }
 a.owner-link:hover, a.owner-link:focus-visible { text-decoration: underline; }
+#mock a.owner-link { color: var(--quip); font-weight: 600; }
 body.owner-mode section.week, body.owner-mode #status, body.owner-mode #banner { display: none !important; }
 #owner-page[hidden] { display: none; }
 .owner-head h2 { margin: 6px 0 2px; font-size: 22px; }
