@@ -26,8 +26,32 @@ export function ownerProfile({ owner, weekFiles, league, baseline }) {
   const ai = []; // per week with an AI mock draft: {week, real, ai, diff, aiBetter, realBetter, tied, rounds}
   let aiTable = null; // the latest such week's table, this owner's seat
   let firstOrderWeek = null; // the first week with a pick order (◆)
+  // the Picks section's facts
+  const pf = { best: null, big: 0, teamTotals: [], leagueTeamTotals: [], lightPts: [], leagueLightPts: [], lightPicks: {}, nflTeams: {}, twins: [], payday: null };
   for (const f of recorded) {
     const r = scoreWeek(f, f.recorded.players, league);
+    const mine = [
+      ...r.team.rows[owner].players.map((c, i) => ({ c, where: `Team ${f.team_table.columns[i]}`, team: f.team_table.rosters[owner][i].team })),
+      ...r.lightning.columns.map((col, i) => ({ c: col.cells[owner], where: col.name, team: f.lightning_table.rosters[owner][i].team })),
+    ];
+    for (const { c, where, team } of mine) {
+      if (!pf.best || c.points > pf.best.points) pf.best = { name: c.name, points: c.points, week: f.week, where };
+      if (c.points >= 30) pf.big++;
+      pf.nflTeams[team] = (pf.nflTeams[team] ?? 0) + 1;
+    }
+    pf.teamTotals.push({ week: f.week, total: r.team.rows[owner].total });
+    for (const o of owners) pf.leagueTeamTotals.push(r.team.rows[o].total);
+    r.lightning.columns.forEach((col, i) => {
+      pf.lightPts.push(col.cells[owner].points);
+      for (const o of owners) pf.leagueLightPts.push(col.cells[o].points);
+      const name = col.cells[owner].name;
+      pf.lightPicks[name] = (pf.lightPicks[name] ?? 0) + 1;
+      const m = col.money[owner];
+      if (m > 0 && (!pf.payday || m > pf.payday.cents)) pf.payday = { cents: m, week: f.week, column: col.name, name, points: col.cells[owner].points };
+    });
+    // the same five Team-table players as another owner
+    const sig = (o) => r.team.rows[o].players.map((c) => c.id).sort().join();
+    for (const o of owners) if (o !== owner && sig(o) === sig(owner)) pf.twins.push({ week: f.week, with: o });
     r.lightning.columns.forEach((c, i) => {
       columnsPlayed++;
       if (c.winners.length === 1 && c.winners[0] === owner) columnsWon++;
@@ -76,6 +100,25 @@ export function ownerProfile({ owner, weekFiles, league, baseline }) {
     columnsPlayed,
     chose,
     firstOrderWeek,
+    pickFacts: (() => {
+      const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+      const bestTeam = [...pf.teamTotals].sort((a, b) => b.total - a.total)[0] ?? null;
+      const favLight = Object.entries(pf.lightPicks).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3);
+      const nfl = Object.entries(pf.nflTeams).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0] ?? null;
+      return {
+        best: pf.best,
+        big: pf.big,
+        bestTeam,
+        teamAvg: avg(pf.teamTotals.map((t) => t.total)),
+        leagueTeamAvg: avg(pf.leagueTeamTotals),
+        lightAvg: avg(pf.lightPts),
+        leagueLightAvg: avg(pf.leagueLightPts),
+        favLight,
+        nfl: nfl ? { team: nfl[0], n: nfl[1] } : null,
+        twins: pf.twins,
+        payday: pf.payday,
+      };
+    })(),
     aiTable,
     close,
     solo: p.solo,
@@ -150,10 +193,21 @@ export function renderOwner(profile) {
     tile("Rounds you chose", p.chose.rounds ? `${p.chose.won} of ${p.chose.rounds}` : "—", p.chose.rounds ? `won (◆${p.firstOrderWeek ? `, since Week ${esc(p.firstOrderWeek)}` : ""})` : "") +
     tile("Close calls", `${p.close.sideWon} won · ${p.close.sideLost} lost`, "Lightning, by 2 or less") +
     `</div>`;
+  const f = p.pickFacts;
+  const one = (n) => n.toFixed(1);
+  const vs = (mine, league) => `${one(mine)} (league ${one(league)})`;
   const picks =
     `<h3>Picks</h3><ul class="owner-list">` +
-    (p.favorites.length ? `<li>Favorite Team-table picks: ${p.favorites.map((f) => `${esc(f.player)} (${f.n})`).join(", ")}</li>` : "") +
+    (f.best ? `<li>Best pick of the season: ${esc(f.best.name)}, ${esc(f.best.points)} points (Week ${esc(f.best.week)}, ${esc(f.best.where)})</li>` : "") +
+    `<li>Picks that scored 30 or more: ${f.big}</li>` +
+    (f.bestTeam ? `<li>Best Team table: ${esc(f.bestTeam.total)} in Week ${esc(f.bestTeam.week)}; average ${vs(f.teamAvg, f.leagueTeamAvg)}</li>` : "") +
+    `<li>Lightning points per pick: ${vs(f.lightAvg, f.leagueLightAvg)}</li>` +
+    (f.payday ? `<li>Biggest Lightning payday: ${money(f.payday.cents)} from ${esc(f.payday.column)} in Week ${esc(f.payday.week)} (${esc(f.payday.name)}, ${esc(f.payday.points)})</li>` : "") +
+    (p.favorites.length ? `<li>Favorite Team-table picks: ${p.favorites.map((x) => `${esc(x.player)} (${x.n})`).join(", ")}</li>` : "") +
+    (f.favLight.length ? `<li>Favorite Lightning picks: ${f.favLight.map(([n, c]) => `${esc(n)} (${c})`).join(", ")}</li>` : "") +
+    (f.nfl ? `<li>Favorite NFL team: ${esc(f.nfl.team)}, ${f.nfl.n} picks</li>` : "") +
     `<li>Team-table picks nobody else made: ${p.solo}</li>` +
+    (f.twins.length ? `<li>Same Team table as someone else: ${f.twins.map((t) => `Week ${esc(t.week)} (${esc(t.with)})`).join(", ")}</li>` : "") +
     `<li>Team and Lightning picks that scored nothing: ${p.zeros}${p.dnp ? ` (${p.dnp} didn't play)` : ""}</li></ul>`;
   const a = p.ai;
   const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");

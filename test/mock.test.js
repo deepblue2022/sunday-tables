@@ -182,6 +182,11 @@ test("the owner page: real season numbers, and the AI section waits for the firs
   assert.match(html, /<h2>Galli<\/h2>/);
   assert.match(html, /6th of 7 · <span class="neg">−\$340<\/span> after Week 13 · \$817 clear of last place/);
   assert.match(html, /Once the AI starts drafting, it makes a pick/);
+  // the Picks facts, from the real season
+  assert.match(html, /Best pick of the season: Jahmyr Gibbs, 42 points \(Week 12, Team RB\)/);
+  assert.match(html, /Biggest Lightning payday: <span class="pos">\+\$282<\/span> from RB3 in Week 12 \(Rhamondre Stevenson, 37\)/);
+  assert.match(html, /Same Team table as someone else: Week 2 \(Art\), Week 7 \(Mxue\)/);
+  assert.match(html, /Favorite Lightning picks: Drake Maye \(5\)/);
   assert.doesNotMatch(html, /left on the table/i);
   assert.match(renderOwner(ownerProfile({ owner: "Vince", weekFiles: files, league: realLeague, baseline: read("baseline.json") })), /Last place: buying lunch if it ends now/);
   assert.match(renderOwner(null), /No recorded weeks yet/);
