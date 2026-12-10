@@ -1,6 +1,6 @@
 // Browser glue: load the data files, build the model (js/view.js), render it, and keep it fresh.
 import { newState, refresh, statusLine, bannerLines, checkIndex, keptRecorded } from "./view.js";
-import { renderTeamTable, renderThanksgiving, renderLightning, renderSettlement, renderStandings, renderCard, renderMockSummary, nextSort, esc } from "./render.js";
+import { renderTeamTable, renderThanksgiving, renderLightning, renderSettlement, renderStandings, renderCard, nextSort, esc } from "./render.js";
 import { scoreItems, seasonFacts, tickerItems, hasLiveGame, itemTime, mixComments, passComments } from "./ticker.js";
 import { banterIfOn, tickerCommentary } from "./banter.js";
 import { seasonBanter } from "./season-banter.js";
@@ -10,7 +10,6 @@ import { rulesHtml } from "./rules.js";
 import { cardShareText, weekShareText, shareText, siteLink } from "./share.js";
 import { latestVersion, hasUnseen, tickerNote, whatsNewHtml } from "./whatsnew.js";
 import { ownerProfile, renderOwner } from "./owner.js";
-import { compareMock } from "./mock.js";
 
 // The fun facts (including the luck and close-call analytics) only change when the data files
 // do, so they are worked out once per load of the data (the ticker asks every few seconds).
@@ -150,10 +149,6 @@ function render(dataProblem) {
   $("thanksgiving-section").hidden = !(result && tgTable);
   setHtml("thanksgiving", result && tgTable ? renderThanksgiving(result, league, tgTable.columns, kickoff) : "");
   setHtml("lightning", result ? renderLightning(result, league, kickoff, pickOrder(weekFile, league)) : "");
-  // the AI's mock draft, for a week that has one
-  const mock = result && weekFile?.ai_draft ? compareMock(weekFile, result, week?.players ?? {}, league) : null;
-  $("mock-section").hidden = !mock;
-  setHtml("mock", mock ? renderMockSummary(mock, weekFile, league) : "");
   // No settlement to show until some real scores have loaded.
   setHtml("settlement", week?.result ? renderSettlement(week.result, league, sorts.settlement) : "");
   setHtml(

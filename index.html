@@ -159,7 +159,7 @@ td.order { color: var(--muted); }
 }
 p .note { display: inline; margin-right: 6px; }
 .pot { margin: 8px 2px 0; font-weight: 600; }
-#thanksgiving-section[hidden], #mock-section[hidden] { display: none; }
+#thanksgiving-section[hidden] { display: none; }
 .mock-key { margin: 6px 2px 0; font-size: 13px; color: var(--muted); }
 td.diff.pos { color: var(--pos); }
 td.diff.neg { color: var(--neg); }
@@ -216,7 +216,6 @@ button.share-btn { display: inline-flex; align-items: center; gap: 6px; margin-t
 /* Owner pages (#owner/<name>): the week's tables step aside for one owner's season. */
 a.owner-link { color: inherit; text-decoration: none; }
 a.owner-link:hover, a.owner-link:focus-visible { text-decoration: underline; }
-#mock a.owner-link { color: var(--quip); font-weight: 600; }
 body.owner-mode section.week, body.owner-mode #status, body.owner-mode #banner { display: none !important; }
 #owner-page[hidden] { display: none; }
 .owner-head h2 { margin: 6px 0 2px; font-size: 22px; }
@@ -276,10 +275,6 @@ body.empty section, body.empty #week, body.noweek section.week, body.nosettlemen
   <section class="week">
     <h2>Lightning table</h2>
     <div id="lightning"></div>
-  </section>
-  <section class="week" id="mock-section" hidden>
-    <h2>The AI's mock draft</h2>
-    <div id="mock"></div>
   </section>
   <section class="week" id="settlement-section">
     <h2>Week settlement</h2>

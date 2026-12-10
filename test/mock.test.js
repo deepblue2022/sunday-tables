@@ -6,7 +6,7 @@ import { columnPosition, tablePosition, poolFromSummary, poolAt } from "../js/po
 import { roundOrder, takenBefore, offLimits, lightningOffLimits } from "../js/draft.js";
 import { form, mockTurns, resolveMockPicks, compareMock, mockProblems, draftedBeforeKickoff } from "../js/mock.js";
 import { ownerProfile, renderOwner } from "../js/owner.js";
-import { renderMock, renderMockSummary } from "../js/render.js";
+import { renderMock } from "../js/render.js";
 import { scoreWeek, validateWeekFile, rostered, tablePlayers, twoPtWarnings, relevantGames } from "../js/scoring.js";
 import { recordWeek, zeros, teamMismatches, resolveDraft, parseArgs } from "../cli/lib.mjs";
 import { build, league, OWNERS } from "./helpers.js";
@@ -153,12 +153,6 @@ test("the AI mock draft validates, its players are rostered, and it compares in 
   assert.match(html, /Art with the AI's picks: 18 points vs 10 real \(\+8\); top of 1 column instead of 0\./);
   assert.doesNotMatch(html, /data-mock-owner|Real vs AI/); // the table alone: no tabs, no summary
   assert.doesNotMatch(html, /\$/); // points only
-  // the week page's summary: one line per owner, each name linking to that owner's page
-  const sum = renderMockSummary(m, weekFile, league);
-  assert.match(sum, /<strong><a class="owner-link" href="#owner\/Art">Art<\/a><\/strong>: the AI would have scored 8 more \(10 vs 18\); AI better in 1 of 1 round/);
-  assert.match(sum, /<strong><a class="owner-link" href="#owner\/Vince">Vince<\/a><\/strong>: beat the AI by 6/);
-  assert.match(sum, /Tap a name to see the AI's table in that owner's seat/);
-  assert.doesNotMatch(sum, /<table|\$/);
   // broken drafts are refused
   weekFile.ai_draft.rosters.Art = ["x"];
   assert.throws(() => validateWeekFile(weekFile, league), /ai_draft: Art needs 7 picks/);
@@ -169,7 +163,6 @@ test("the AI rounds still being played are 'so far', with no diff shown until bo
   const r = scoreWeek(weekFile, playersById, league);
   const m = compareMock(weekFile, r, playersById, league);
   assert.equal(m.Art.done, false);
-  assert.match(renderMockSummary(m, weekFile, league), /Real vs AI so far/);
 });
 
 test("the owner page: real season numbers, and the AI section waits for the first AI draft", () => {
@@ -237,13 +230,12 @@ test("the mock table uses the validated pick order: a broken one falls back to l
   for (const o of OWNERS) assert.match(html, new RegExp(`href="#owner/${o}"`));
 });
 
-test("owners without any AI pick get no summary line; the page says 'before kickoff' only when it was", () => {
+test("owners without any AI pick get no comparison; the table says 'before kickoff' only when it was", () => {
   const { weekFile, playersById } = aiWeek({});
   weekFile.ai_draft.rosters.JD = Array(7).fill(null);
   const r = scoreWeek(weekFile, playersById, league);
   const m = compareMock(weekFile, r, playersById, league);
   assert.equal(m.JD, undefined);
-  assert.doesNotMatch(renderMockSummary(m, weekFile, league), /#owner\/JD/);
   weekFile.ai_draft.first_kickoff = "2026-12-11T01:15:00Z";
   assert.equal(draftedBeforeKickoff(weekFile.ai_draft), true); // made 20:00Z the day before
   assert.match(renderMock(m, weekFile, league, r, "Art"), /ET, before kickoff\./);
@@ -329,11 +321,6 @@ test("before kickoff the AI line says no games have started, not 0 vs 0", () => 
   const html = renderMock(compareMock(weekFile, r, playersById, league), weekFile, league, r, "Art");
   assert.match(html, /Art with the AI's picks: no games have started yet/);
   assert.doesNotMatch(html, /0 points vs 0 real/);
-  // the week page: just that the AI has picked, with links to the owner pages
-  const sum = renderMockSummary(compareMock(weekFile, r, playersById, league), weekFile, league);
-  assert.match(sum, /The AI has made a pick at every owner's Lightning turn/);
-  assert.match(sum, /No games have started yet\. Tap a name to see the AI in that owner's seat: .*href="#owner\/Art"/);
-  assert.doesNotMatch(sum, /Real vs AI|<table/);
 });
 
 test("an AI pick whose game didn't load ('unknown') never holds up recording", () => {

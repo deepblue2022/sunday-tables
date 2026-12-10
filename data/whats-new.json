@@ -1,6 +1,13 @@
 {
  "versions": [
   {
+   "version": "1.15.0",
+   "date": "2026-12-10",
+   "notes": [
+    "The AI's mock draft is now only on the owner pages; the week page no longer has an AI section."
+   ]
+  },
+  {
    "version": "1.14.0",
    "date": "2026-12-10",
    "notes": [

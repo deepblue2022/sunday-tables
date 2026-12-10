@@ -409,33 +409,3 @@ function pickedWhen(weekFile) {
   const at = made && !Number.isNaN(made.getTime()) ? made.toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) : null;
   return !at ? "" : draftedBeforeKickoff(weekFile.ai_draft) ? ` Picked ${at} ET, before kickoff.` : ` Picked ${at} ET (not confirmed as before kickoff).`;
 }
-
-// The week page's AI section: one line per owner, each name linking to the owner page that has
-// their AI table. Before any of the games it just says the AI has picked.
-export function renderMockSummary(mock, weekFile, league) {
-  const order = pickOrder(weekFile, league) ?? league.owners.map((o) => o.key);
-  const withPicks = order.filter((k) => mock[k]);
-  if (!withPicks.length) return "";
-  const name = (k) => league.owners.find((o) => o.key === k)?.display ?? k;
-  const link = (k) => `<a class="owner-link" href="#owner/${encodeURIComponent(k)}">${esc(name(k))}</a>`;
-  const started = withPicks.some((k) => mock[k].rounds.some((r) => !showsDash(r.ai.state) || !showsDash(r.real.state)));
-  if (!started) {
-    return `<p class="mock-key">The AI has made a pick at every owner's Lightning turn, from the players still there.${pickedWhen(weekFile)} ` +
-      `No games have started yet. Tap a name to see the AI in that owner's seat: ${withPicks.map(link).join(", ")}.</p>`;
-  }
-  return mockSummary(mock, withPicks, link) +
-    `<p class="mock-key">Tap a name to see the AI's table in that owner's seat. Points only.${pickedWhen(weekFile)}</p>`;
-}
-
-// After the week (or so far): one line per owner, most improved by the AI first.
-function mockSummary(mock, order, link) {
-  const lines = [...order]
-    .sort((a, b) => mock[b].diff - mock[a].diff)
-    .map((k) => {
-      const m = mock[k];
-      const verdict = m.diff > 0 ? `the AI would have scored ${m.diff} more` : m.diff < 0 ? `beat the AI by ${-m.diff}` : "level with the AI";
-      return `<li><strong>${link(k)}</strong>: ${verdict} (${m.real} vs ${m.ai}); AI better in ${m.aiBetter} of ${m.rounds.length} round${m.rounds.length === 1 ? "" : "s"}</li>`;
-    });
-  const done = order.every((k) => mock[k].done);
-  return `<h3 class="mock-sum">${done ? "Real vs AI" : "Real vs AI so far"}</h3><ul class="owner-list">${lines.join("")}</ul>`;
-}
