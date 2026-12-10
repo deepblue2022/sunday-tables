@@ -66,6 +66,7 @@ export async function refresh(state, fetchFn, now = new Date()) {
       validateWeekFile(weekFile, league);
       if (w.recorded) {
         w.result = scoreWeek(weekFile, weekFile.recorded.players, league);
+        w.players = weekFile.recorded.players;
         continue;
       }
       if (!state.caches.has(key)) state.caches.set(key, new Map());
@@ -79,18 +80,22 @@ export async function refresh(state, fetchFn, now = new Date()) {
       if (live) {
         polls.push(RETRY_MS); // replaced below once the week has been scored
         const players = derivePlayers(weekFile, live.scoreboard, live.gamesById);
-        state.last.set(key, { result: scoreWeek(weekFile, players, league), errors: live.errors, at: now, scoreboard: live.scoreboard });
+        // a game only the AI mock draft's picks are in isn't one of "our" games for the warning
+        const realGames = new Set(relevantGames(weekFile, live.scoreboard, { ai: false }).map((g) => g.id));
+        const errors = live.errors.filter((_, i) => realGames.has(live.failed?.[i]) || !live.failed);
+        state.last.set(key, { result: scoreWeek(weekFile, players, league), players, errors, at: now, scoreboard: live.scoreboard });
         state.dataFrom = now;
         // our players' games set the pace; any NFL game being played also refreshes every
         // minute, so the score ticker stays current (the scoreboard is a single request)
         const ours = nextPollMs(relevantGames(weekFile, live.scoreboard));
         const anyLive = live.scoreboard.games.some((g) => g.phase === "in") ? 60000 : null;
         const due = [ours, anyLive].filter((p) => p !== null);
-        polls[polls.length - 1] = live.errors.length ? RETRY_MS : due.length ? Math.min(...due) : null;
+        polls[polls.length - 1] = errors.length ? RETRY_MS : due.length ? Math.min(...due) : null;
       }
       const kept = state.last.get(key);
       if (kept) {
         w.result = kept.result;
+        w.players = kept.players ?? {};
         w.errors = kept.errors;
         w.dataFrom = kept.at;
         w.scoreboard = kept.scoreboard ?? null; // every NFL game this week, for the banner ticker

@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 import { renderStandings } from "../js/render.js";
 import { scoreWeek, standings } from "../js/scoring.js";
 import { OWNERS, league } from "./helpers.js";
+// the owner names link to their pages; these checks look at the names themselves
+const plain = (h) => h.replace(/<a class="owner-link"[^>]*>([^<]*)<\/a>/g, "$1");
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const recorded = read("../data/weeks/2026-09.json");
@@ -12,8 +14,8 @@ const realLeague = read("../data/league.json");
 const baseline = read("./fixtures/baseline-wk8.json");
 const wk9 = { week: 9, recorded: true, final: true, settlement: scoreWeek(recorded, recorded.recorded.players, realLeague).settlement };
 const real = standings(baseline, [wk9], realLeague);
-const rows = (html) => [...html.matchAll(/<th scope="row">([^<]*)<\/th>/g)].map((m) => m[1]);
-const mxue = (html) => html.match(/<th scope="row">Mxue<\/th>.*?<\/tr>/)[0];
+const rows = (html) => [...plain(html).matchAll(/<th scope="row">([^<]*)<\/th>/g)].map((m) => m[1]);
+const mxue = (html) => plain(html).match(/<th scope="row">Mxue<\/th>.*?<\/tr>/)[0];
 
 test("standings keeps the running totals after the baseline and after each recorded week", () => {
   assert.deepEqual(real.history.map((h) => h.week), [8, 9]);

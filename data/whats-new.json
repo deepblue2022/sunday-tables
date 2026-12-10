@@ -1,6 +1,16 @@
 {
  "versions": [
   {
+   "version": "1.11.0",
+   "date": "2026-12-10",
+   "notes": [
+    "Owner pages: tap any owner's name for their season — money week by week, pots, Lightning columns won, close calls, favorite picks.",
+    "The AI's mock draft: from Week 14, before kickoff, the AI makes a pick at every owner's Lightning turn from the players still there. After the games, each owner's picks are compared with the AI's, in points.",
+    "Rules: Team-table players (and replaced unanimous picks) are off limits in the Lightning draft."
+   ],
+   "ticker": "New on the site: tap any owner's name for their season page. From Week 14, the AI drafts alongside you."
+  },
+  {
    "version": "1.10.1",
    "date": "2026-12-03",
    "notes": [

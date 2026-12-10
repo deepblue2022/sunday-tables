@@ -6,9 +6,11 @@ import { renderLightning, fmtMoney } from "../js/render.js";
 import { scoreWeek, validateWeekFile, pickOrder, pickOrderProblem } from "../js/scoring.js";
 import { resolveDraft, formatWeek, recordWeek, applyPlayedTeams } from "../cli/lib.mjs";
 import { build, league, OWNERS } from "./helpers.js";
+// the owner names link to their pages; these checks look at the names themselves
+const plain = (h) => h.replace(/<a class="owner-link"[^>]*>([^<]*)<\/a>/g, "$1");
 
 const ORDER = ["Vince", "Art", "Mxue", "Kevin", "Galli", "JohnO", "JD"];
-const rows = (html) => [...html.matchAll(/<tr><th scope="row">([^<]+)<\/th>/g)].map((m) => m[1]);
+const rows = (html) => [...plain(html).matchAll(/<tr><th scope="row">([^<]+)<\/th>/g)].map((m) => m[1]);
 
 test("rows follow the pick order and round i's first pick (by pick_order[i]) is marked ◆, with a key", () => {
   const { weekFile, playersById } = build();

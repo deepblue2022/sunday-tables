@@ -34,6 +34,8 @@ the **Team table** and the **Lightning table**. The site shows them live and kee
   who started the previous round picks last.
 - **Positions:** the owner choosing a round may name any position (e.g. RB4), as long as there are enough
   players left for all seven owners. That is settled in the draft.
+- **Team-table players are off limits:** a player on anyone's Team table that week can't be drafted in the
+  Lightning table. That includes a player everyone picked who had to be replaced (rule 3).
 - **Each round (column) is its own contest:** the highest score wins it. Every other owner pays the
   winner (winner's points minus their own) x $2.
 - **Ties at the top** split the column's winnings; tied winners pay each other nothing.
@@ -116,6 +118,20 @@ are major.minor.fix: a change people would notice moves the middle number (1.10.
 new entry with a line or two in plain words; a fix nobody would notice moves the last number (1.11.0 to
 1.11.1) or needs no entry. An entry's optional `"ticker"` line shows in the live ticker for a week after its
 date.
+
+**Replaced Team-table picks:** when everyone picked the same player and re-picked (rule 3), add that player to
+the draft as `"team_table": {..., "replaced": ["Name"]}`; `resolve` keeps them, and they count as off limits
+for the Lightning draft (the CLI warns if a Lightning pick is on any Team table or that list).
+
+**AI mock draft:** before the week's first kickoff, after `resolve`, `npm run score -- mock <season> <week>` lists
+each owner's Lightning turns with the players still available there (not on a Team table or the replaced list,
+not picked for real before that turn). The AI picks one per turn into a file `{"Art": ["Name", ...7], ...}`;
+`npm run score -- mock <season> <week> --picks <file>` checks each pick was available at that turn and saves
+them in the week file as `"ai_draft"` with the time and the week's first kickoff. It refuses once any of the
+week's games has kicked off. Push the AI picks on their own before the first kickoff: the site only says
+"before kickoff" when the saved time is earlier, and GitHub's push time is the real proof. Recording waits for
+the AI picks' games to finish too; problems that only touch AI picks are "AI PICK" notes and never block it.
+Each round stands on its own: only that owner's pick changes; everyone else's real picks stay.
 
 **Adding a past week** (before the starting totals in `data/baseline.json`): do steps 2-4, check the week's
 settlement against the old spreadsheet, subtract it from the baseline totals, set `through_week` one lower,

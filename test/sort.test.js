@@ -3,6 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderSettlement, renderStandings, nextSort } from "../js/render.js";
 import { OWNERS, league } from "./helpers.js";
+// the owner names link to their pages; these checks look at the names themselves
+const plain = (h) => h.replace(/<a class="owner-link"[^>]*>([^<]*)<\/a>/g, "$1");
 
 const by = (values) => Object.fromEntries(OWNERS.map((o, i) => [o, values[i]]));
 // Owner order: Art, Mxue, Vince, Kevin, Galli, JD, JohnO
@@ -21,7 +23,7 @@ const table = (open) => ({
   order: by([4, 5, 1, 3, 2, 7, 6]),
 });
 const wk9 = { week: 9, provisional: false, amounts: total };
-const rows = (html) => [...html.matchAll(/<th scope="row">([^<]*)<\/th>/g)].map((m) => m[1]);
+const rows = (html) => [...plain(html).matchAll(/<th scope="row">([^<]*)<\/th>/g)].map((m) => m[1]);
 
 test("with no sort the tables keep league order and every header is a sort button", () => {
   const s = renderSettlement(result, league);
@@ -45,7 +47,7 @@ test("settlement sorts by a money column, high to low and low to high", () => {
 
 test("settlement keeps each owner's numbers with their row when sorted", () => {
   const html = renderSettlement(result, league, { key: "lightning", dir: "desc" });
-  assert.match(html, /<th scope="row">Mxue<\/th><td class="money pos">\+\$468<\/td><td class="money neg">−\$20<\/td><td class="net money pos">\+\$448<\/td>/);
+  assert.match(plain(html), /<th scope="row">Mxue<\/th><td class="money pos">\+\$468<\/td><td class="money neg">−\$20<\/td><td class="net money pos">\+\$448<\/td>/);
   assert.equal(rows(html)[0], "Mxue");
 });
 

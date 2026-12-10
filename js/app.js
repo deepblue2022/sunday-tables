@@ -1,6 +1,6 @@
 // Browser glue: load the data files, build the model (js/view.js), render it, and keep it fresh.
 import { newState, refresh, statusLine, bannerLines, checkIndex, keptRecorded } from "./view.js";
-import { renderTeamTable, renderThanksgiving, renderLightning, renderSettlement, renderStandings, renderCard, nextSort, esc } from "./render.js";
+import { renderTeamTable, renderThanksgiving, renderLightning, renderSettlement, renderStandings, renderCard, renderMock, nextSort, esc } from "./render.js";
 import { scoreItems, seasonFacts, tickerItems, hasLiveGame, itemTime, mixComments, passComments } from "./ticker.js";
 import { banterIfOn, tickerCommentary } from "./banter.js";
 import { seasonBanter } from "./season-banter.js";
@@ -9,6 +9,8 @@ import { pickOrder } from "./scoring.js";
 import { rulesHtml } from "./rules.js";
 import { cardShareText, weekShareText, shareText, siteLink } from "./share.js";
 import { latestVersion, hasUnseen, tickerNote, whatsNewHtml } from "./whatsnew.js";
+import { ownerProfile, renderOwner } from "./owner.js";
+import { compareMock } from "./mock.js";
 
 // The fun facts (including the luck and close-call analytics) only change when the data files
 // do, so they are worked out once per load of the data (the ticker asks every few seconds).
@@ -148,6 +150,10 @@ function render(dataProblem) {
   $("thanksgiving-section").hidden = !(result && tgTable);
   setHtml("thanksgiving", result && tgTable ? renderThanksgiving(result, league, tgTable.columns, kickoff) : "");
   setHtml("lightning", result ? renderLightning(result, league, kickoff, pickOrder(weekFile, league)) : "");
+  // the AI's mock draft, for a week that has one
+  const mock = result && weekFile?.ai_draft ? compareMock(weekFile, result, week?.players ?? {}, league) : null;
+  $("mock-section").hidden = !mock;
+  setHtml("mock", mock ? renderMock(mock, weekFile, league, result, mockOwner) : "");
   // No settlement to show until some real scores have loaded.
   setHtml("settlement", week?.result ? renderSettlement(week.result, league, sorts.settlement) : "");
   setHtml(
@@ -158,6 +164,7 @@ function render(dataProblem) {
   document.body.classList.toggle("noweek", !result);
   document.body.classList.toggle("nosettlement", !week?.result);
   if (cardKey) showCard(cardKey); // keep an open card up to date with live scores
+  showOwner();
   showQuip(); // the ticker keeps its place; new scores just update the items
 }
 
@@ -383,6 +390,42 @@ async function showRules() {
 $("rules-open").addEventListener("click", showRules);
 $("rules").addEventListener("click", (e) => {
   if (e.target === $("rules") || e.target.closest?.("[data-close]")) $("rules").close();
+});
+
+// ---------- The AI's mock draft: whose table is showing ----------
+let mockOwner = null; // null: the first in the week's pick order
+$("mock").addEventListener("click", (e) => {
+  const k = e.target.closest?.("[data-mock-owner]")?.dataset.mockOwner;
+  if (!k) return;
+  mockOwner = k;
+  if (model) render(shownProblem);
+});
+
+// ---------- Owner pages ----------
+// "#owner/<key>" shows that owner's season in place of the week's tables; "#" (or anything else)
+// goes back.
+const ownerFromHash = () => {
+  const m = /^#owner\/(.+)$/.exec(location.hash);
+  const key = m ? decodeURIComponent(m[1]) : null;
+  return key && state?.league.owners.some((o) => o.key === key) ? key : null;
+};
+function showOwner() {
+  const owner = ownerFromHash();
+  document.body.classList.toggle("owner-mode", Boolean(owner));
+  const el = $("owner-page");
+  el.hidden = !owner;
+  if (!owner || !state) return;
+  let html;
+  try {
+    html = renderOwner(ownerProfile({ owner, weekFiles: state.weekFiles, league: state.league, baseline: state.baseline }));
+  } catch (err) {
+    html = `<p class="card-msg">This page couldn't be shown: ${esc(err.message)}</p>`;
+  }
+  setHtml("owner-page", html);
+}
+window.addEventListener("hashchange", () => {
+  if (model) showOwner();
+  window.scrollTo(0, 0);
 });
 
 // ---------- Version and "What's new" ----------

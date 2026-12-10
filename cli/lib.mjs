@@ -1,13 +1,13 @@
 // Pure helpers for the CLI: name resolution, recording, and plain-text output.
 import { fmtMoney, STATE_TAG, showsDash } from "../js/render.js";
-import { validateWeekFile, isPickOrder, THANKSGIVING } from "../js/scoring.js";
+import { validateWeekFile, isPickOrder, THANKSGIVING, rostered, tablePlayers } from "../js/scoring.js";
 
 const TABLES = ["team_table", "lightning_table"];
 const tablesOf = (weekFile) => (weekFile?.[THANKSGIVING] ? [...TABLES, THANKSGIVING] : TABLES);
 const OFFENCE = ["QB", "RB", "WR", "TE", "FB"];
 const KICKERS = ["K", "PK"]; // only for a "K" column (the Thanksgiving Day pool's tiebreak kicker)
 const SUFFIXES = ["Jr.", "Sr.", "II", "III", "IV"];
-const rostered = (weekFile) => tablesOf(weekFile).flatMap((t) => Object.values(weekFile[t].rosters).flat());
+// (rostered: every player the week needs stats for, the AI mock picks included, from js/scoring.js)
 const unique = (players) => [...new Map(players.map((p) => [p.id, p])).values()];
 
 const describe = (p) => `${p.name} (${p.team} ${p.pos})`;
@@ -67,6 +67,16 @@ export function resolveDraft(draft, rosterPlayers, league) {
       });
     }
     out[t] = { columns: draft[t].columns, ...(draft[t].pick_order ? { pick_order: draft[t].pick_order } : {}), rosters };
+    // Team-table picks replaced under rule 3: kept, as they are off limits in the Lightning draft
+    if (t === "team_table" && draft[t].replaced !== undefined) {
+      out[t].replaced = (Array.isArray(draft[t].replaced) ? draft[t].replaced : []).map((entry, i) => {
+        const want = typeof entry === "string" ? { name: entry } : entry;
+        const hits = offence.filter((p) => p.name === want?.name && (!want.team || p.team === want.team));
+        if (hits.length === 1) return { name: hits[0].name, id: hits[0].id, team: hits[0].team };
+        problems.push(`team_table replaced ${i + 1}: "${want?.name}" ${hits.length ? "matches several players - add \"team\"" : noMatch(want ?? {}, offence, rosterPlayers)}`);
+        return null;
+      });
+    }
   }
   if (problems.length) throw new Error(`Could not resolve ${problems.length} player(s):\n  ${problems.join("\n  ")}`);
   if (league) validateWeekFile(out, league);
@@ -99,15 +109,16 @@ export function applyPlayedTeams(weekFile, played) {
   };
 }
 
+// (the tables' players only: these checks block recording, which the AI mock draft never does)
 export function teamMismatches(weekFile, currentTeams) {
-  return unique(rostered(weekFile))
+  return unique(tablePlayers(weekFile))
     .filter((p) => currentTeams[p.id] !== undefined && currentTeams[p.id] !== p.team)
     .map((p) => ({ name: p.name, id: p.id, team: p.team, current: currentTeams[p.id] }));
 }
 
 // Rostered players scored as a zero for not playing (did not play, or bye).
 export function zeros(weekFile, playersById) {
-  return unique(rostered(weekFile))
+  return unique(tablePlayers(weekFile))
     .filter((p) => ["dnp", "bye"].includes(playersById[p.id]?.state))
     .map((p) => ({ name: p.name, team: p.team, state: playersById[p.id].state }));
 }
@@ -123,6 +134,14 @@ export function recordWeek(weekFile, playersById, result, currentTeams) {
     const list = suspect.map((m) => `${m.name}: week file says ${m.team}, ESPN now says ${m.current}`).join("\n  ");
     throw new Error(`Week ${weekFile.week}: check these players' teams before recording:\n  ${list}`);
   }
+  // The AI mock draft's picks are recorded too: only once their games are over, or the comparison
+  // with the real picks would be frozen at a half-played (or unplayed) score.
+  const aiOpen = Object.entries(weekFile.ai_draft?.rosters ?? {}).flatMap(([owner, picks]) =>
+    picks
+      .map((p, i) => p && ["not_started", "live"].includes(playersById[p.id]?.state) && `${p.name} (the AI's ${weekFile.lightning_table.columns[i]} pick for ${owner})`)
+      .filter(Boolean),
+  );
+  if (aiOpen.length) throw new Error(`Week ${weekFile.week}: these AI mock picks' games aren't over yet, wait for them:\n  ${[...new Set(aiOpen)].join("\n  ")}`);
   const players = {};
   for (const p of rostered(weekFile)) {
     const r = playersById[p.id];
@@ -238,6 +257,17 @@ export async function gatherWeeks(entries, selectedWeek, load) {
 
 // Command line -> {cmd: "week", season, week, record} | {cmd: "resolve", draft, out} | null (usage).
 export function parseArgs(args) {
+  if (args[0] === "mock") {
+    const [, season, week, flag, file, ...rest] = args;
+    if (!/^\d{4}$/.test(season ?? "") || !/^\d{1,2}$/.test(week ?? "") || rest.length) return null;
+    if (flag === undefined) return { cmd: "mock", season: Number(season), week: Number(week), picks: null };
+    return flag === "--picks" && file ? { cmd: "mock", season: Number(season), week: Number(week), picks: file } : null;
+  }
+  if (args[0] === "pool") {
+    const [, season, week, ...rest] = args;
+    if (!/^\d{4}$/.test(season ?? "") || !/^\d{1,2}$/.test(week ?? "") || rest.length) return null;
+    return { cmd: "pool", season: Number(season), week: Number(week) };
+  }
   if (args[0] === "resolve") {
     const [, draft, flag, out, ...rest] = args;
     if (!draft || draft.startsWith("--") || rest.length) return null;

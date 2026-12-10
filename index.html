@@ -159,7 +159,20 @@ td.order { color: var(--muted); }
 }
 p .note { display: inline; margin-right: 6px; }
 .pot { margin: 8px 2px 0; font-weight: 600; }
-#thanksgiving-section[hidden] { display: none; }
+#thanksgiving-section[hidden], #mock-section[hidden] { display: none; }
+.mock-key { margin: 6px 2px 0; font-size: 13px; color: var(--muted); }
+td.diff.pos { color: var(--pos); }
+td.diff.neg { color: var(--neg); }
+#mock td.cell, #owner-mock td.cell { padding: 8px 14px 8px 10px; vertical-align: top; }
+#mock .cell .pname, #mock .cell .pts, #owner-mock .cell .pname, #owner-mock .cell .pts { display: block; }
+#mock td.cell.ai, #owner-mock td.cell.ai { background: color-mix(in srgb, var(--quip) 16%, var(--card)); box-shadow: inset 0 0 0 2px var(--quip); }
+#mock .cell .ai-pts, #owner-mock .cell .ai-pts { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; }
+#mock tr.ai-row th, #owner-mock tr.ai-row th { color: var(--quip); }
+.mock-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+.mock-tabs button { min-height: 36px; padding: 4px 12px; font-size: 15px; }
+.mock-tabs button.on { background: var(--quip); border-color: var(--quip); color: #fff; }
+.ai-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px;
+  background: color-mix(in srgb, var(--quip) 16%, var(--card)); box-shadow: inset 0 0 0 2px var(--quip); }
 /* The Rules popup: like the stats card, but big; the rules scroll inside it, the heading stays. */
 dialog#rules, dialog#whatsnew {
   border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(94vw, 680px); max-height: 88vh;
@@ -175,6 +188,7 @@ button.linklike {
   text-decoration: underline; text-underline-offset: 2px; display: inline-flex; align-items: center; gap: 4px;
 }
 button.linklike[hidden] { display: none; }
+button.linklike span[aria-hidden] { text-decoration: none; display: inline-block; margin-right: 4px; }
 .new-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--live); }
 .new-dot[hidden] { display: none; }
 .rules-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 10px 18px; border-bottom: 1px solid var(--line); }
@@ -202,6 +216,30 @@ button.share-btn { display: inline-flex; align-items: center; gap: 6px; margin-t
   border-radius: 8px; max-width: min(90vw, 360px); background: var(--ink); color: var(--bg); font-size: 14px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
+/* Owner pages (#owner/<name>): the week's tables step aside for one owner's season. */
+a.owner-link { color: inherit; text-decoration: none; }
+a.owner-link:hover, a.owner-link:focus-visible { text-decoration: underline; }
+body.owner-mode section.week, body.owner-mode #status, body.owner-mode #banner { display: none !important; }
+#owner-page[hidden] { display: none; }
+.owner-head h2 { margin: 6px 0 2px; font-size: 22px; }
+.owner-back { font-size: 14px; color: var(--muted); }
+.owner-sub { margin: 0 0 10px; color: var(--muted); }
+.owner-sub .pos, .tiles .pos, .owner-note .pos, .owner-left .pos { color: var(--pos); }
+.owner-sub .neg, .tiles .neg, .owner-note .neg, .owner-left .neg { color: var(--neg); }
+.owner-chart { width: 100%; max-width: 560px; height: auto; display: block; margin: 4px 0 10px; }
+.owner-chart rect.up { fill: var(--pos); }
+.owner-chart rect.down { fill: var(--neg); }
+.owner-chart rect.even { fill: var(--muted); }
+.owner-chart .zero { stroke: var(--line); stroke-width: 1; }
+.owner-chart .wk { font-size: 8px; fill: var(--muted); text-anchor: middle; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 8px 0 4px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.tile-label { font-size: 12px; color: var(--muted); }
+.tile-value { font-size: 18px; font-weight: 700; margin-top: 2px; }
+.tile-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.owner-list { margin: 4px 0; padding-left: 20px; line-height: 1.5; }
+.owner-note { color: var(--muted); font-size: 14px; margin: 4px 0 8px; }
+table.owner-left td.line { text-align: left; white-space: normal; }
 footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
 body.empty section, body.empty #week, body.noweek section.week, body.nosettlement #settlement-section { display: none; }
 </style>
@@ -238,11 +276,16 @@ body.empty section, body.empty #week, body.noweek section.week, body.nosettlemen
     <h2>Lightning table</h2>
     <div id="lightning"></div>
   </section>
+  <section class="week" id="mock-section" hidden>
+    <h2>The AI's mock draft</h2>
+    <div id="mock"></div>
+  </section>
   <section class="week" id="settlement-section">
     <h2>Week settlement</h2>
     <div id="settlement"></div>
     <button type="button" id="share-week" class="share-btn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share this week</span></button>
   </section>
+  <section id="owner-page" hidden aria-live="polite"></section>
   <section>
     <h2>Accumulated standings</h2>
     <div id="standings"></div>

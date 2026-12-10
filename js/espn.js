@@ -151,7 +151,8 @@ export async function fetchRosters(fetchFn) {
     const abbr = roster.team?.abbreviation ?? team.abbreviation;
     for (const group of roster.athletes ?? []) {
       for (const a of group.items ?? []) {
-        players.push({ id: String(a.id), name: a.displayName, team: abbr, pos: a.position?.abbreviation });
+        const injury = a.injuries?.[0]?.status;
+        players.push({ id: String(a.id), name: a.displayName, team: abbr, pos: a.position?.abbreviation, ...(injury ? { injury } : {}) });
       }
     }
   }
@@ -174,6 +175,7 @@ export async function loadLive(weekFile, fetchFn, cache = new Map()) {
   const scoreboard = await fetchScoreboard(weekFile.season, weekFile.week, fetchFn);
   const gamesById = {};
   const errors = [];
+  const failed = []; // ids of the games in `errors`
   const wanted = relevantGames(weekFile, scoreboard).filter((g) => g.phase === "in" || g.phase === "done");
   await Promise.all(
     wanted.map(async (g) => {
@@ -191,8 +193,9 @@ export async function loadLive(weekFile, fetchFn, cache = new Map()) {
         if (g.phase === "done") cache.set(g.id, summary);
       } catch (err) {
         errors.push(`${g.teams.join(" v ")} (game ${g.id}): ${err?.message ?? err}`);
+        failed.push(g.id);
       }
     }),
   );
-  return { scoreboard, gamesById, errors };
+  return { scoreboard, gamesById, errors, failed };
 }

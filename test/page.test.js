@@ -7,6 +7,8 @@ import { refresh, newState } from "../js/view.js";
 import { scoreWeek, standings } from "../js/scoring.js";
 import { API } from "../js/espn.js";
 import { OWNERS, TEAM_COLS, league, build, column, fixture, week9RawGames, week9WeekFile } from "./helpers.js";
+// the owner names link to their pages; these checks look at the names themselves
+const plain = (h) => h.replace(/<a class="owner-link"[^>]*>([^<]*)<\/a>/g, "$1");
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const recorded = read("../data/weeks/2026-09.json");
@@ -23,7 +25,7 @@ const allStates = (state) => {
 
 test("renderTeamTable: recorded Week 9 shows the winner, the pot and no provisional label", () => {
   const result = scoreWeek(recorded, recorded.recorded.players, realLeague);
-  const html = renderTeamTable(result, realLeague, recorded.team_table.columns);
+  const html = plain(renderTeamTable(result, realLeague, recorded.team_table.columns));
   assert.match(html, /Galli wins \$140/);
   assert.equal(count(html, '<tr class="win"'), 1);
   assert.match(html, /<tr class="win">\s*<th[^>]*>Galli</);
@@ -98,7 +100,7 @@ test("renderSettlement: recorded Week 9", () => {
 test("renderStandings: recorded Week 9 lists owners in league order with totals and order", () => {
   const result = scoreWeek(recorded, recorded.recorded.players, realLeague);
   const s = standings(baseline, [{ week: 9, recorded: true, final: true, settlement: result.settlement }], realLeague);
-  const html = renderStandings(s, realLeague);
+  const html = plain(renderStandings(s, realLeague));
   assert.match(html, /Thru Wk 9/);
   assert.match(html, /JD<\/th>.*\+\$500.*>7</s);
   assert.match(html, /Vince<\/th>.*−\$726.*>1</s);

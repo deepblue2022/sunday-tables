@@ -1,5 +1,6 @@
 // Presentation helpers: pure string builders, no DOM. Shared by the page and the CLI.
-import { pointsBreakdown, statsPoints, isPickOrder, kickPoints } from "./scoring.js";
+import { pointsBreakdown, statsPoints, isPickOrder, kickPoints, pickOrder } from "./scoring.js";
+import { draftedBeforeKickoff } from "./mock.js";
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
@@ -47,7 +48,8 @@ const playerCell = (c, highlight, key, fmtKickoff = null, first = false) => {
   );
 };
 const wrap = (table, provisional) => `<div class="table-wrap${provisional ? " prov" : ""}">${table}</div>`;
-const rowHead = (owner) => `<th scope="row">${esc(owner.display)}</th>`;
+// the owner's name, linking to their page (js/owner.js)
+const rowHead = (owner) => `<th scope="row"><a class="owner-link" href="#owner/${encodeURIComponent(owner.key)}">${esc(owner.display)}</a></th>`;
 const names = (keys, league) => keys.map((k) => league.owners.find((o) => o.key === k)?.display ?? k).join(" & ");
 // A contest where everybody is level (typically all on 0) has no winner worth highlighting.
 const highlighted = (winners, league) => (winners.length < league.owners.length ? winners : []);
@@ -338,4 +340,82 @@ export function renderStandings(standings, league, sort = null, thruWeek = null)
     .join("\n");
   const table = `<table class="grid standings"><thead>${head}</thead><tbody>\n${rows}\n</tbody></table>`;
   return wrap(table, open.some((w) => w.provisional));
+}
+
+const surname = (n) => String(n).split(" ").filter((w) => !["Jr.", "Sr.", "II", "III", "IV"].includes(w)).pop();
+
+// One owner's mock Lightning table: the real table with only that owner's row replaced by the AI's
+// picks (highlighted, with the real pick and the difference under each), everyone else as they
+// really were, and each column's leader worked out again with the AI's pick. Points only. Tabs pick
+// the owner. `mock` is compareMock()'s result and `result` the week's real scoreWeek() result.
+export function renderMock(mock, weekFile, league, result, owner, { tabs: showTabs = true, summary = true } = {}) {
+  // every owner's row, in the (valid) pick order; the tabs only for owners with AI picks
+  const order = pickOrder(weekFile, league) ?? league.owners.map((o) => o.key);
+  const withPicks = order.filter((k) => mock[k]);
+  const name = (k) => league.owners.find((o) => o.key === k)?.display ?? k;
+  const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");
+  const who = mock[owner] ? owner : withPicks[0];
+  if (!who) return "";
+  const tabs = !showTabs
+    ? ""
+    : `<div class="mock-tabs" role="tablist" aria-label="Whose mock table">` +
+    withPicks.map((k) => `<button type="button" role="tab" data-mock-owner="${esc(k)}" aria-selected="${k === who}"${k === who ? ' class="on"' : ""}>${esc(name(k))}</button>`).join("") +
+    `</div>`;
+  const cols = weekFile.lightning_table.columns;
+  const m = mock[who];
+  const byRound = Object.fromEntries(m.rounds.map((r) => [r.round, r]));
+  // each column with this owner's AI pick in place of the real one
+  const cells = cols.map((c, i) => {
+    const col = result.lightning.columns[i];
+    const r = byRound[i + 1];
+    const pts = Object.fromEntries(order.map((k) => [k, col.cells[k].points]));
+    if (r) pts[who] = r.ai.points;
+    const started = col.started || (r && !showsDash(r.ai.state));
+    const top = Math.max(...order.map((k) => pts[k]));
+    const leaders = started ? order.filter((k) => pts[k] === top) : [];
+    return { col, r, leaders };
+  });
+  const head = `<tr><th>Team</th>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr>`;
+  const rows = order
+    .map((k) => {
+      const tds = cells
+        .map(({ col, r, leaders }) => {
+          const win = leaders.includes(k) ? " win" : "";
+          if (k === who && r) {
+            const pts = showsDash(r.ai.state) ? DASH : r.ai.points;
+            const vs = (r.same ? "same as the real pick" : `real: ${esc(surname(r.real.name))} ${esc(showsDash(r.real.state) ? DASH : r.real.points)}${r.done ? ` (${signed(r.diff)})` : ""}`) + (win ? " · tops the column" : "");
+            return `<td class="cell ai${win}"><span class="pname">${esc(r.ai.name)}</span><span class="pts">${esc(pts)}</span><span class="ai-pts">${vs}</span></td>`;
+          }
+          const c = col.cells[k];
+          return `<td class="cell${win} ${esc(c.state)}"><span class="pname">${esc(c.name)}</span><span class="pts">${esc(showsDash(c.state) ? DASH : c.points)}</span></td>`;
+        })
+        .join("");
+      return `<tr${k === who ? ' class="ai-row"' : ""}><th scope="row"><a class="owner-link" href="#owner/${encodeURIComponent(k)}">${esc(name(k))}</a></th>${tds}</tr>`;
+    })
+    .join("");
+  const wonReal = result.lightning.columns.filter((c) => c.winners.length === 1 && c.winners[0] === who).length;
+  const wonAi = cells.filter((c) => c.leaders.length === 1 && c.leaders[0] === who).length;
+  const line =
+    `<p class="pot">${esc(name(who))} with the AI's picks: ${m.ai} points vs ${m.real} real (${signed(m.diff)}); ` +
+    `top of ${wonAi} column${wonAi === 1 ? "" : "s"} instead of ${wonReal}.</p>`;
+  const made = weekFile.ai_draft?.made_at ? new Date(weekFile.ai_draft.made_at) : null;
+  const at = made && !Number.isNaN(made.getTime()) ? made.toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) : null;
+  const when = !at ? "" : draftedBeforeKickoff(weekFile.ai_draft) ? ` Picked ${at} ET, before kickoff.` : ` Picked ${at} ET (not confirmed as before kickoff).`;
+  const key =
+    `<p class="mock-key"><span class="ai-swatch" aria-hidden="true"></span> The AI's pick at that owner's turn, from the players still there. ` +
+    `Only that owner's picks change; everyone else's are real, so the AI's pick can be a player someone else took later in the real draft (they then share the column). Points only.${when}</p>`;
+  return tabs + `<div class="table-wrap"><table class="lightning mock"><thead>${head}</thead><tbody>${rows}</tbody></table></div>` + line + key + (summary ? mockSummary(mock, withPicks, name) : "");
+}
+
+// After the week (or so far): one line per owner, most improved by the AI first.
+function mockSummary(mock, order, name) {
+  const lines = [...order]
+    .sort((a, b) => mock[b].diff - mock[a].diff)
+    .map((k) => {
+      const m = mock[k];
+      const verdict = m.diff > 0 ? `the AI would have scored ${m.diff} more` : m.diff < 0 ? `beat the AI by ${-m.diff}` : "level with the AI";
+      return `<li><strong>${esc(name(k))}</strong>: ${verdict} (${m.real} vs ${m.ai}); AI better in ${m.aiBetter} of ${m.rounds.length} round${m.rounds.length === 1 ? "" : "s"}</li>`;
+    });
+  const done = order.every((k) => mock[k].done);
+  return `<h3 class="mock-sum">${done ? "Real vs AI" : "Real vs AI so far"}</h3><ul class="owner-list">${lines.join("")}</ul>`;
 }

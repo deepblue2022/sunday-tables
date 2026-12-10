@@ -35,6 +35,12 @@ The scorekeeper pastes two tables per week: the Team table (QB/RB/RB/WR/WR) and 
 3. **Resolve:** `npm run score -- resolve /tmp/weekN-draft.json --out data/weeks/<season>-<NN>.json`.
    Fix any reported names and re-run.
 4. **List** the week in `data/weeks/index.json` (keep it sorted).
+   **AI mock draft** (before the first kickoff): `npm run score -- mock <season> <week>` lists every owner's
+   Lightning turns with the players still available; pick one per turn (season form, matchup, injuries),
+   write `{"Owner": ["Name", ...one per round]}` and save with `npm run score -- mock <season> <week> --picks <file>`.
+   It refuses once a game has started. Then ask the scorekeeper to say "push" for the AI picks on their own,
+   before the first kickoff (the push time is the proof); the week's own confirmation can follow. See RULES.md
+   scorekeeping "AI mock draft".
 5. **Show** the scorekeeper the result (`npm run score -- <season> <week>`), list every short name you
    had to guess, and pass on any `WARNING` line. **Wait for confirmation** before committing.
 6. `npm test`, commit, push to `main`.

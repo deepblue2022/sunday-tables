@@ -90,6 +90,24 @@ export function validateWeekFile(weekFile, league) {
       }
     }
   }
+  // Team-table picks replaced under rule 3 (off limits for the Lightning draft).
+  const replaced = weekFile?.team_table?.replaced;
+  if (replaced !== undefined && (!Array.isArray(replaced) || !replaced.every((p) => isText(p?.id) && isText(p?.name)))) {
+    problems.push("team_table.replaced must be a list of resolved players (name and id)");
+  }
+  // The AI mock draft: one pick (or null) per Lightning round for every owner, made before kickoff.
+  const ai = weekFile?.ai_draft;
+  if (ai !== undefined) {
+    const n = weekFile?.lightning_table?.columns?.length;
+    if (!isText(ai?.made_at) || !ai.rosters) problems.push("ai_draft needs made_at and rosters");
+    else {
+      for (const key of league.owners.map((o) => o.key)) {
+        const r = ai.rosters[key];
+        if (!Array.isArray(r) || r.length !== n) problems.push(`ai_draft: ${key} needs ${n} picks (null for none)`);
+        else if (!r.every((p) => p === null || (isText(p?.id) && isText(p?.name)))) problems.push(`ai_draft: ${key} has a pick that is not a resolved player`);
+      }
+    }
+  }
   // The Thanksgiving Day pool's kicker column is named exactly "K" (the tiebreak), once.
   const tgCols = weekFile?.[THANKSGIVING]?.columns;
   if (Array.isArray(tgCols) && tgCols.filter((c) => c === "K").length !== 1) {
@@ -286,11 +304,16 @@ export function defaultWeek(weeks) {
   return (live ?? sorted[sorted.length - 1])?.week ?? null;
 }
 
-const rostered = (weekFile) => tablesOf(weekFile).flatMap((t) => Object.values(weekFile[t].rosters).flat());
+// Everyone whose stats the week needs: the tables' players, plus the AI mock draft's picks.
+const aiPicks = (weekFile) => Object.values(weekFile?.ai_draft?.rosters ?? {}).flat().filter((p) => p?.id);
+// The tables' own players: everything about the money (checks that block recording) uses these.
+export const tablePlayers = (weekFile) => tablesOf(weekFile).flatMap((t) => Object.values(weekFile[t].rosters).flat());
+export const rostered = (weekFile) => [...tablePlayers(weekFile), ...aiPicks(weekFile)];
 
 // Games that contain at least one rostered player's team.
-export function relevantGames(weekFile, scoreboard) {
-  const teams = new Set(rostered(weekFile).map((p) => p.team));
+// `ai: false` leaves out games that only the AI mock draft's picks are in.
+export function relevantGames(weekFile, scoreboard, { ai = true } = {}) {
+  const teams = new Set((ai ? rostered(weekFile) : tablePlayers(weekFile)).map((p) => p.team));
   return scoreboard.games.filter((g) => g.teams.some((t) => teams.has(t)));
 }
 
@@ -357,10 +380,10 @@ const looseName = (name) =>
 // A flagged play is settled by a two_pt_fixes entry for that play.
 export function twoPtWarnings(weekFile, scoreboard, gamesById) {
   const settled = new Set((weekFile.two_pt_fixes ?? []).map((f) => f.play));
-  const players = rostered(weekFile);
+  const players = tablePlayers(weekFile); // the AI mock draft's picks never block recording
   const exact = new Set(players.map((p) => `${p.name}|${p.team}`));
   const out = [];
-  for (const g of relevantGames(weekFile, scoreboard).filter((g) => g.phase === "done")) {
+  for (const g of relevantGames(weekFile, scoreboard, { ai: false }).filter((g) => g.phase === "done")) {
     const summary = gamesById[g.id];
     if (!summary) continue;
     const label = `${g.teams.join(" v ")} (game ${g.id})`;
