@@ -296,9 +296,38 @@ test("the owner page shows the AI in their seat, with a caption, for the latest 
   const { weekFile, playersById } = aiWeek({ Galli: 25 });
   weekFile.recorded = { players: playersById };
   const html = renderOwner(ownerProfile({ owner: "Galli", weekFiles: [weekFile], league, baseline: { through_week: 0, totals: Object.fromEntries(OWNERS.map((o) => [o, 0])) } }));
-  assert.match(html, /Week 9: the AI in your seat/);
+  assert.match(html, /The AI in your seat<\/h3>[\s\S]*<h4>Week 9<\/h4>/);
   assert.match(html, /only your picks swapped for what the AI would have picked at the same turns, in the same position in the draft/);
-  assert.match(html, /<div id="owner-mock">[\s\S]*<td class="cell ai win"><span class="pname">AI Galli<\/span>/);
+  assert.match(html, /<div class="owner-mock">[\s\S]*<td class="cell ai win"><span class="pname">AI Galli<\/span>/);
+});
+
+test("the owner page shows this week's AI table live, first, and keeps it out of the record", () => {
+  const zero = { through_week: 0, totals: Object.fromEntries(OWNERS.map((o) => [o, 0])) };
+  const old = aiWeek({ Galli: 25 });
+  old.weekFile.recorded = { players: old.playersById };
+  const now = aiWeek({ Galli: 40 });
+  now.weekFile.week = 10;
+  const result = scoreWeek(now.weekFile, now.playersById, league);
+  const p = ownerProfile({ owner: "Galli", weekFiles: [old.weekFile, now.weekFile], league, baseline: zero, current: { weekFile: now.weekFile, result, players: now.playersById } });
+  assert.deepEqual(p.aiTables.map((t) => [t.week, t.live]), [[10, true], [9, false]]);
+  assert.deepEqual(p.ai.weeks.map((w) => w.week), [9]); // the live week isn't in the record
+  const html = renderOwner(p);
+  assert.match(html, /<h4>Week 10 \(this week\)<\/h4><div class="owner-mock">/);
+  assert.match(html, /<details class="owner-mock-old"><summary>Week 9<\/summary>/);
+  assert.match(html, /joins your record above once the week is recorded/);
+  // a recorded current week isn't shown twice
+  now.weekFile.recorded = { players: now.playersById };
+  const q = ownerProfile({ owner: "Galli", weekFiles: [old.weekFile, now.weekFile], league, baseline: zero, current: { weekFile: now.weekFile, result, players: now.playersById } });
+  assert.deepEqual(q.aiTables.map((t) => [t.week, t.live]), [[10, false], [9, false]]);
+});
+
+test("before kickoff the AI line says no games have started, not 0 vs 0", () => {
+  const { weekFile, playersById } = aiWeek({});
+  for (const pl of Object.values(playersById)) Object.assign(pl, { points: 0, state: "not_started" });
+  const r = scoreWeek(weekFile, playersById, league);
+  const html = renderMock(compareMock(weekFile, r, playersById, league), weekFile, league, r, "Art");
+  assert.match(html, /Art with the AI's picks: no games have started yet/);
+  assert.doesNotMatch(html, /0 points vs 0 real/);
 });
 
 test("an AI pick whose game didn't load ('unknown') never holds up recording", () => {

@@ -417,7 +417,11 @@ function showOwner() {
   if (!owner || !state) return;
   let html;
   try {
-    html = renderOwner(ownerProfile({ owner, weekFiles: state.weekFiles, league: state.league, baseline: state.baseline }));
+    // the week on now, for its live AI table: the latest week with an AI draft that isn't recorded
+    const live = [...(model?.weeks ?? [])].reverse().find((w) => state.weekFiles.find((f) => f.season === w.season && f.week === w.week && f.ai_draft && !f.recorded));
+    const liveFile = live && state.weekFiles.find((f) => f.season === live.season && f.week === live.week);
+    const current = live ? { weekFile: liveFile, result: live.result ?? live.placeholder ?? null, players: live.players ?? {} } : null;
+    html = renderOwner(ownerProfile({ owner, weekFiles: state.weekFiles, league: state.league, baseline: state.baseline, current }));
   } catch (err) {
     html = `<p class="card-msg">This page couldn't be shown: ${esc(err.message)}</p>`;
   }

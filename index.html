@@ -163,11 +163,11 @@ p .note { display: inline; margin-right: 6px; }
 .mock-key { margin: 6px 2px 0; font-size: 13px; color: var(--muted); }
 td.diff.pos { color: var(--pos); }
 td.diff.neg { color: var(--neg); }
-#mock td.cell, #owner-mock td.cell { padding: 8px 14px 8px 10px; vertical-align: top; }
-#mock .cell .pname, #mock .cell .pts, #owner-mock .cell .pname, #owner-mock .cell .pts { display: block; }
-#mock td.cell.ai, #owner-mock td.cell.ai { background: color-mix(in srgb, var(--quip) 16%, var(--card)); box-shadow: inset 0 0 0 2px var(--quip); }
-#mock .cell .ai-pts, #owner-mock .cell .ai-pts { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; }
-#mock tr.ai-row th, #owner-mock tr.ai-row th { color: var(--quip); }
+#mock td.cell, .owner-mock td.cell { padding: 8px 14px 8px 10px; vertical-align: top; }
+#mock .cell .pname, #mock .cell .pts, .owner-mock .cell .pname, .owner-mock .cell .pts { display: block; }
+#mock td.cell.ai, .owner-mock td.cell.ai { background: color-mix(in srgb, var(--quip) 16%, var(--card)); box-shadow: inset 0 0 0 2px var(--quip); }
+#mock .cell .ai-pts, .owner-mock .cell .ai-pts { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; }
+#mock tr.ai-row th, .owner-mock tr.ai-row th { color: var(--quip); }
 .mock-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
 .mock-tabs button { min-height: 36px; padding: 4px 12px; font-size: 15px; }
 .mock-tabs button.on { background: var(--quip); border-color: var(--quip); color: #fff; }
@@ -239,6 +239,9 @@ body.owner-mode section.week, body.owner-mode #status, body.owner-mode #banner {
 .tile-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .owner-list { margin: 4px 0; padding-left: 20px; line-height: 1.5; }
 .owner-note { color: var(--muted); font-size: 14px; margin: 4px 0 8px; }
+#owner-page h4 { margin: 14px 0 6px; font-size: 15px; }
+.owner-mock-old { margin: 10px 0; }
+.owner-mock-old summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 table.owner-left td.line { text-align: left; white-space: normal; }
 footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
 body.empty section, body.empty #week, body.noweek section.week, body.nosettlement #settlement-section { display: none; }

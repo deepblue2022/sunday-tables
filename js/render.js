@@ -395,9 +395,12 @@ export function renderMock(mock, weekFile, league, result, owner, { tabs: showTa
     .join("");
   const wonReal = result.lightning.columns.filter((c) => c.winners.length === 1 && c.winners[0] === who).length;
   const wonAi = cells.filter((c) => c.leaders.length === 1 && c.leaders[0] === who).length;
-  const line =
-    `<p class="pot">${esc(name(who))} with the AI's picks: ${m.ai} points vs ${m.real} real (${signed(m.diff)}); ` +
-    `top of ${wonAi} column${wonAi === 1 ? "" : "s"} instead of ${wonReal}.</p>`;
+  // nothing to compare until a Lightning pick or one of this owner's AI picks has a game on
+  const anyStarted = cells.some(({ col, r }) => col.started || (r && !showsDash(r.ai.state)));
+  const line = !anyStarted
+    ? `<p class="pot">${esc(name(who))} with the AI's picks: no games have started yet; the points come in here as they're played.</p>`
+    : `<p class="pot">${esc(name(who))} with the AI's picks: ${m.ai} points vs ${m.real} real (${signed(m.diff)}); ` +
+      `top of ${wonAi} column${wonAi === 1 ? "" : "s"} instead of ${wonReal}.</p>`;
   const made = weekFile.ai_draft?.made_at ? new Date(weekFile.ai_draft.made_at) : null;
   const at = made && !Number.isNaN(made.getTime()) ? made.toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) : null;
   const when = !at ? "" : draftedBeforeKickoff(weekFile.ai_draft) ? ` Picked ${at} ET, before kickoff.` : ` Picked ${at} ET (not confirmed as before kickoff).`;

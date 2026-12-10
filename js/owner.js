@@ -10,7 +10,9 @@ import { compareMock } from "./mock.js";
 const ordinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 
 // Everything on the page, as data.
-export function ownerProfile({ owner, weekFiles, league, baseline }) {
+// `current` ({weekFile, result, players}), when given, is the week on now: if it has an AI mock
+// draft and isn't recorded yet, its table shows first, live, but stays out of the record.
+export function ownerProfile({ owner, weekFiles, league, baseline, current = null }) {
   const s = seasonStats(weekFiles, league, baseline);
   if (!s.weeks || !s.totals) return null;
   const owners = league.owners.map((o) => o.key);
@@ -24,7 +26,7 @@ export function ownerProfile({ owner, weekFiles, league, baseline }) {
   let columnsPlayed = 0;
   const chose = { rounds: 0, won: 0 };
   const ai = []; // per week with an AI mock draft: {week, real, ai, diff, aiBetter, realBetter, tied, rounds}
-  let aiTable = null; // the latest such week's table, this owner's seat
+  const aiTables = []; // each AI week's table in this owner's seat, newest first: {week, live, html}
   let firstOrderWeek = null; // the first week with a pick order (◆)
   // the Picks section's facts
   const pf = { best: null, big: 0, teamTotals: [], leagueTeamTotals: [], lightPts: [], leagueLightPts: [], lightPicks: {}, nflTeams: {}, twins: [], payday: null };
@@ -66,7 +68,7 @@ export function ownerProfile({ owner, weekFiles, league, baseline }) {
     const mock = all?.[owner];
     if (mock?.rounds.length) {
       ai.push({ week: f.week, ...mock });
-      aiTable = { week: f.week, html: renderMock(all, f, league, r, owner, { tabs: false, summary: false }) };
+      aiTables.unshift({ week: f.week, live: false, html: renderMock(all, f, league, r, owner, { tabs: false, summary: false }) });
     }
   }
   const weekly = p.weekly;
@@ -77,6 +79,11 @@ export function ownerProfile({ owner, weekFiles, league, baseline }) {
     .sort((a, b) => b.n - a.n || a.player.localeCompare(b.player))
     .slice(0, 3);
   const close = closeCalls(recorded, league)[owner];
+  const cf = current?.weekFile;
+  if (cf?.ai_draft && !cf.recorded && current.result && !aiTables.some((t) => t.week === cf.week)) {
+    const all = compareMock(cf, current.result, current.players ?? {}, league);
+    if (all?.[owner]) aiTables.unshift({ week: cf.week, live: true, html: renderMock(all, cf, league, current.result, owner, { tabs: false, summary: false }) });
+  }
   const aiRounds = ai.flatMap((w) => w.rounds.map((r) => ({ week: w.week, ...r })));
   return {
     owner,
@@ -119,7 +126,7 @@ export function ownerProfile({ owner, weekFiles, league, baseline }) {
         payday: pf.payday,
       };
     })(),
-    aiTable,
+    aiTables,
     close,
     solo: p.solo,
     zeros: p.zeros,
@@ -225,11 +232,19 @@ export function renderOwner(profile) {
       (a.biggest && a.biggest.diff > 0 ? ` The AI's best call: Week ${esc(a.biggest.week)} ${esc(a.biggest.column)}, ${esc(a.biggest.ai.name)} (${esc(a.biggest.ai.points)}) instead of ${esc(a.biggest.real.name)} (${esc(a.biggest.real.points)}).` : "") +
       `</p><div class="table-wrap"><table class="owner-ai"><thead><tr><th>Week</th><th>You</th><th>AI</th><th>You vs AI</th><th>Rounds (you–AI)</th></tr></thead><tbody>${weekRows}</tbody></table></div>`;
   }
-  if (p.aiTable) {
+  if (p.aiTables.length) {
     aiHtml +=
-      `<h3>Week ${esc(p.aiTable.week)}: the AI in your seat</h3>` +
-      `<p class="owner-note">This is that week's Lightning table with only your picks swapped for what the AI would have picked at the same turns, in the same position in the draft (highlighted). Everyone else's picks are exactly what they really were.</p>` +
-      `<div id="owner-mock">${p.aiTable.html}</div>`;
+      `<h3>The AI in your seat</h3>` +
+      `<p class="owner-note">Each table is that week's Lightning table with only your picks swapped for what the AI would have picked at the same turns, in the same position in the draft (highlighted). Everyone else's picks are exactly what they really were.` +
+      (p.aiTables[0].live ? ` This week's table updates as the games go; it joins your record above once the week is recorded.` : "") +
+      `</p>` +
+      p.aiTables
+        .map((t, i) => {
+          const title = `Week ${esc(t.week)}${t.live ? " (this week)" : ""}`;
+          const body = `<div class="owner-mock">${t.html}</div>`;
+          return i === 0 ? `<h4>${title}</h4>${body}` : `<details class="owner-mock-old"><summary>${title}</summary>${body}</details>`;
+        })
+        .join("");
   }
   return head + `<h3>Money week by week</h3>${chart(p.weekly)}` + tiles + picks + aiHtml;
 }
