@@ -171,12 +171,12 @@ td.diff.neg { color: var(--neg); }
 .ai-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px;
   background: color-mix(in srgb, var(--quip) 16%, var(--card)); box-shadow: inset 0 0 0 2px var(--quip); }
 /* The Rules popup: like the stats card, but big; the rules scroll inside it, the heading stays. */
-dialog#rules, dialog#whatsnew {
+dialog#rules, dialog#whatsnew, dialog#odds-info {
   border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(94vw, 680px); max-height: 88vh;
   background: var(--card); color: var(--ink); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
 }
-dialog#rules[open], dialog#whatsnew[open] { display: flex; flex-direction: column; }
-dialog#rules::backdrop, dialog#whatsnew::backdrop { background: rgba(0, 0, 0, 0.35); }
+dialog#rules[open], dialog#whatsnew[open], dialog#odds-info[open] { display: flex; flex-direction: column; }
+dialog#rules::backdrop, dialog#whatsnew::backdrop, dialog#odds-info::backdrop { background: rgba(0, 0, 0, 0.35); }
 .wn-date { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 6px; }
 footer p { margin: 4px 0; }
 footer .version { display: flex; align-items: center; gap: 6px; }
@@ -216,7 +216,7 @@ button.share-btn { display: inline-flex; align-items: center; gap: 6px; margin-t
 /* Owner pages (#owner/<name>): the week's tables step aside for one owner's season. */
 a.owner-link { color: inherit; text-decoration: none; }
 a.owner-link:hover, a.owner-link:focus-visible { text-decoration: underline; }
-body.owner-mode section.week, body.owner-mode #status, body.owner-mode #banner { display: none !important; }
+body.owner-mode section.week, body.owner-mode #status, body.owner-mode #banner, body.owner-mode #odds { display: none !important; }
 #owner-page[hidden] { display: none; }
 .owner-head h2 { margin: 6px 0 2px; font-size: 22px; }
 .owner-back { font-size: 14px; color: var(--muted); }
@@ -236,6 +236,11 @@ body.owner-mode section.week, body.owner-mode #status, body.owner-mode #banner {
 .tile-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .owner-list { margin: 4px 0; padding-left: 20px; line-height: 1.5; }
 .owner-note { color: var(--muted); font-size: 14px; margin: 4px 0 8px; }
+.odds-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 18px 0 6px; }
+.odds-title { margin: 0; font-size: 16px; }
+table.odds { width: 100%; }
+table.odds th, table.odds td { padding: 8px 14px; }
+.owner-odds { margin: 2px 0 8px; font-size: 15px; }
 #owner-page h4 { margin: 14px 0 6px; font-size: 15px; }
 .owner-mock-old { margin: 10px 0; }
 .owner-mock-old summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
@@ -285,6 +290,7 @@ body.empty section, body.empty #week, body.noweek section.week, body.nosettlemen
   <section>
     <h2>Accumulated standings</h2>
     <div id="standings"></div>
+    <div id="odds"></div>
   </section>
   <footer>
     <p>Stats from ESPN. Live scores refresh on their own while games are on. Tap a player for their stats.</p>
@@ -292,6 +298,10 @@ body.empty section, body.empty #week, body.noweek section.week, body.nosettlemen
   </footer>
   <dialog id="card" aria-label="Player stats"><div id="card-body"></div><button type="button" id="card-share" class="share-btn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share</span></button></dialog>
   <div id="toast" role="status" popover="manual"></div>
+  <dialog id="odds-info" aria-labelledby="odds-info-title">
+    <div class="rules-head"><h2 id="odds-info-title">How these odds work</h2><button type="button" class="card-close" data-close aria-label="Close">&times;</button></div>
+    <div id="odds-info-body" class="rules-body"></div>
+  </dialog>
   <dialog id="whatsnew" aria-labelledby="whatsnew-title">
     <div class="rules-head"><h2 id="whatsnew-title">What's new</h2><button type="button" class="card-close" data-close aria-label="Close">&times;</button></div>
     <div id="whatsnew-body" class="rules-body"></div>

@@ -6,13 +6,14 @@ import { esc, fmtMoney, renderMock } from "./render.js";
 import { seasonStats } from "./season-banter.js";
 import { closeCalls } from "./analytics.js";
 import { compareMock } from "./mock.js";
+import { oddsLine } from "./odds.js";
 
 const ordinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 
 // Everything on the page, as data.
 // `current` ({weekFile, result, players}), when given, is the week on now: if it has an AI mock
 // draft and isn't recorded yet, its table shows first, live, but stays out of the record.
-export function ownerProfile({ owner, weekFiles, league, baseline, current = null }) {
+export function ownerProfile({ owner, weekFiles, league, baseline, current = null, odds = null }) {
   const s = seasonStats(weekFiles, league, baseline);
   if (!s.weeks || !s.totals) return null;
   const owners = league.owners.map((o) => o.key);
@@ -127,6 +128,7 @@ export function ownerProfile({ owner, weekFiles, league, baseline, current = nul
       };
     })(),
     aiTables,
+    odds,
     close,
     solo: p.solo,
     zeros: p.zeros,
@@ -188,7 +190,7 @@ export function renderOwner(profile) {
   const head =
     `<div class="owner-head"><a class="owner-back" href="#">← All tables</a>` +
     `<h2>${esc(p.name)}</h2>` +
-    `<p class="owner-sub">${ordinal(p.place)} of ${p.owners} · ${money(p.total)} after Week ${esc(p.latest)}${where ? ` · ${where}` : ""}</p></div>`;
+    `<p class="owner-sub">${ordinal(p.place)} of ${p.owners} · ${money(p.total)} after Week ${esc(p.latest)}${where ? ` · ${where}` : ""}</p>${oddsLine(p.odds, p.owner)}</div>`;
   const tiles =
     `<div class="tiles">` +
     tile("Weeks up", `${p.up} of ${p.weeks}`) +

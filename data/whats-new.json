@@ -1,6 +1,14 @@
 {
  "versions": [
   {
+   "version": "1.16.0",
+   "date": "2026-12-15",
+   "notes": [
+    "Odds of finishing first and last, under the standings and on each owner's page: the rest of the season simulated from the current standings, updated each time a week is recorded."
+   ],
+   "ticker": "New on the site: everyone's odds of finishing first, and of buying lunch, under the standings."
+  },
+  {
    "version": "1.15.0",
    "date": "2026-12-10",
    "notes": [

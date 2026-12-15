@@ -10,11 +10,29 @@ import { rulesHtml } from "./rules.js";
 import { cardShareText, weekShareText, shareText, siteLink } from "./share.js";
 import { latestVersion, hasUnseen, tickerNote, whatsNewHtml } from "./whatsnew.js";
 import { ownerProfile, renderOwner } from "./owner.js";
+import { finishOdds, renderOdds, oddsInfoHtml } from "./odds.js";
 
 // The fun facts (including the luck and close-call analytics) only change when the data files
 // do, so they are worked out once per load of the data (the ticker asks every few seconds).
 // The season commentary (js/season-banter.js) likewise, and only while the commentary is on.
 let insights = { files: null, banter: null, facts: [], season: [] };
+// The odds of finishing first and last: worked out again only when the recorded weeks change (the
+// week files are fetched afresh on every refresh, so the key is which weeks are recorded).
+let oddsCache = { key: null, odds: null };
+function seasonOdds() {
+  const key = state.weekFiles.filter((f) => f.recorded).map((f) => `${f.season}-${f.week}`).sort().join() + `|${state.baseline?.through_week ?? 0}`;
+  if (oddsCache.key !== key) {
+    let odds = null;
+    try {
+      odds = finishOdds(state.weekFiles, state.league, state.baseline);
+    } catch {
+      // the odds never stop the page
+    }
+    oddsCache = { key, odds };
+  }
+  return oddsCache.odds;
+}
+
 function seasonInsights() {
   if (insights.files !== state.weekFiles || insights.banter !== state.banter) {
     let season = [];
@@ -155,6 +173,7 @@ function render(dataProblem) {
     "standings",
     model.standings ? renderStandings(model.standings, league, sorts.standings, thruWeek) : `<p class="pot">Standings cannot be shown: ${esc(model.standingsProblem)}</p>`,
   );
+  setHtml("odds", renderOdds(seasonOdds(), league));
   document.body.classList.remove("empty");
   document.body.classList.toggle("noweek", !result);
   document.body.classList.toggle("nosettlement", !week?.result);
@@ -407,7 +426,7 @@ function showOwner() {
     const live = [...(model?.weeks ?? [])].reverse().find((w) => state.weekFiles.find((f) => f.season === w.season && f.week === w.week && f.ai_draft && !f.recorded));
     const liveFile = live && state.weekFiles.find((f) => f.season === live.season && f.week === live.week);
     const current = live ? { weekFile: liveFile, result: live.result ?? live.placeholder ?? null, players: live.players ?? {} } : null;
-    html = renderOwner(ownerProfile({ owner, weekFiles: state.weekFiles, league: state.league, baseline: state.baseline, current }));
+    html = renderOwner(ownerProfile({ owner, weekFiles: state.weekFiles, league: state.league, baseline: state.baseline, current, odds: seasonOdds() }));
   } catch (err) {
     html = `<p class="card-msg">This page couldn't be shown: ${esc(err.message)}</p>`;
   }
@@ -446,6 +465,16 @@ $("whatsnew-open").addEventListener("click", () => {
     // private mode or storage blocked: the dot just shows again next time
   }
   $("whatsnew-dot").hidden = true;
+});
+// ---------- "How these odds work" ----------
+$("odds").addEventListener("click", (e) => {
+  if (!e.target.closest?.("[data-odds-info]")) return;
+  setHtml("odds-info-body", oddsInfoHtml(seasonOdds()));
+  $("odds-info").showModal();
+  $("odds-info-body").scrollTop = 0;
+});
+$("odds-info").addEventListener("click", (e) => {
+  if (e.target === $("odds-info") || e.target.closest?.("[data-close]")) $("odds-info").close();
 });
 $("whatsnew").addEventListener("click", (e) => {
   if (e.target === $("whatsnew") || e.target.closest?.("[data-close]")) $("whatsnew").close();
