@@ -1,6 +1,6 @@
 {
  "on": true,
- "batch": "2026-12b",
+ "batch": "2026-12c",
  "scorekeeper": "Mxue",
  "notes_for_writers": [
   "Last place buys the group lunch after the season. The winner picks the restaurant.",
@@ -11,7 +11,8 @@
   "Mxue often takes a very long time to make a pick in the weekly draft.",
   "Galli once raised a question about a pick after the week's games; the league settled it with a new rule: lineups lock at the first kickoff.",
   "Mxue is the scorekeeper: puts the lineups on the site, keeps the scores and maintains the site.",
-  "Vince is the commissioner: runs the weekly draft, records the picks and emails out the lineups."
+  "Vince is the commissioner: runs the weekly draft, records the picks and emails out the lineups.",
+  "From Week 14 an AI drafts a parallel Lightning table at every owner's turn. Its misses are fair game."
  ],
  "on_last": {
   "Vince": [
@@ -107,6 +108,25 @@
   "Jahmyr Gibbs scored 42 in Week 12 and was on six of the seven Team tables. JohnO's was the seventh, and JohnO still finished the week +$44.",
   "Mxue's Week 12: won the Team pot, then lost $272 in Lightning with three zeros. Saquon Barkley: 5 carries, 7 yards.",
   "Vince runs the draft, records every pick, emails the lineups, then pays for lunch. A full-service commissioner.",
-  "The commissioner's job: run the draft, send the lineups, fund the seafood towers. Vince has done all three, three years running."
+  "The commissioner's job: run the draft, send the lineups, fund the seafood towers. Vince has done all three, three years running.",
+  "The AI's Week 14 plan: steer clear of Questionable players, except Jahmyr Gibbs. Gibbs was the one it trusted, for three owners. Gibbs didn't play.",
+  "The AI took Joe Burrow at QB2 for all seven owners. JD took Burrow too. 18 points, beat one real pick. Great minds, same mediocre afternoon.",
+  "Omar Cooper Jr.: the AI's pick for three owners in Week 14. One point. Three times.",
+  "The AI's one good idea in Week 14 was Jacoby Brissett at QB4, 24 points. It gave Brissett to all seven owners so nobody would feel left out.",
+  "The AI picked George Kittle for all seven owners in Week 14. 8 points each. Safe, steady and no help at all, except next to Vince's DeVonta Smith.",
+  "The AI's first week: beat Vince, JD and Kevin, lost to Mxue, Galli, Art and JohnO. A losing record. The robots are not taking over yet.",
+  "Mxue takes forever to pick and still beat the AI by 51 points in Week 14. The AI picked in seconds. Speed is overrated.",
+  "The AI beat Vince by 32 points in Week 14. Out of respect for the commissioner, the AI has not brought it up.",
+  "The AI has asked to be graded on effort. The league has declined.",
+  "Week 13: Mxue +$468, the season's biggest single week through Week 14. Cam Ward, Zach Charbonnet and Rome Odunze each took a Lightning column.",
+  "Week 13: JD's Justin Jefferson scored 27 at WR3 and took $238. For once JD picked the player everyone else had heard of.",
+  "Week 13: Vince's Lightning table had Michael Penix Jr. and Chris Olave. Combined: 0 points. The Caymus fund thanks them.",
+  "Week 13: JohnO won the Team pot with 81. Not pretty, but $120 is $120.",
+  "Week 14: Art +$364, the Team pot with 136, then WR2 and WR3. Matthew Golden and Jameson Williams paid for a lot of side salads.",
+  "Week 14: Mxue's Justin Herbert scored 33 at QB4, worth $214. Mxue's Jahmyr Gibbs scored 0. One of them made it to the receipt.",
+  "Week 14: Kevin had the lowest Team table, 64, and still finished +$100. Sam Darnold and Tony Pollard did the heavy lifting.",
+  "Week 14: Vince's DeVonta Smith was listed Questionable, played, and scored 0. Questionable turned out to be generous.",
+  "After Week 14, the site put Vince's chance of buying lunch at 81%. The steakhouse has stopped calling it a prediction and started calling it a reservation.",
+  "After Week 14, the odds gave Mxue 32%, JD 29% and Art 25% to finish first. The restaurant is anyone's call, as long as it's a steakhouse."
  ]
 }
