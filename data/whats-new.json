@@ -1,6 +1,14 @@
 {
  "versions": [
   {
+   "version": "1.17.0",
+   "date": "2026-12-17",
+   "notes": [
+    "Season chart: tap \"Season chart\" by the standings to watch all seven owners' running totals draw themselves week by week. Tap a name to pick out a line; tap the chart for everyone's totals that week."
+   ],
+   "ticker": "New on the site: the Season chart, by the standings. Watch the whole season play out in about ten seconds."
+  },
+  {
    "version": "1.16.0",
    "date": "2026-12-15",
    "notes": [

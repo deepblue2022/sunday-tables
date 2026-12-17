@@ -12,12 +12,15 @@
   --bg: #f6f7f9; --card: #ffffff; --ink: #16181d; --muted: #566074; --line: #dfe3ea;
   --win: #e7f6ec; --win-ink: #0b6b34; --pos: #0b7a3b; --neg: #b42318; --live: #c2410c;
   --quip: #6d4bd8; --head: #eef1f6; --warn-bg: #fff4e5; --warn-ink: #8a4b00; --err-bg: #fde8e7; --err-ink: #8f1d15;
+  /* the season chart's owner colors, in league order (validated for color blindness) */
+  --o1: #257de0; --o2: #f47230; --o3: #00b894; --o4: #f2a600; --o5: #ee7fac; --o6: #008a17; --o7: #6a4ce2;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0f1216; --card: #171b21; --ink: #e8ebf0; --muted: #98a2b3; --line: #2a303a;
     --win: #143222; --win-ink: #7ee2a8; --pos: #5fd693; --neg: #ff8b80; --live: #ffa15c;
     --quip: #b39bff; --head: #1d222a; --warn-bg: #3a2a10; --warn-ink: #ffd08a; --err-bg: #3d1614; --err-ink: #ffb4ac;
+    --o1: #338ced; --o2: #e76624; --o3: #00a888; --o4: #d28e05; --o5: #e24d8b; --o6: #0aac23; --o7: #9887ef;
   }
 }
 * { box-sizing: border-box; }
@@ -171,12 +174,12 @@ td.diff.neg { color: var(--neg); }
 .ai-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px;
   background: color-mix(in srgb, var(--quip) 16%, var(--card)); box-shadow: inset 0 0 0 2px var(--quip); }
 /* The Rules popup: like the stats card, but big; the rules scroll inside it, the heading stays. */
-dialog#rules, dialog#whatsnew, dialog#odds-info {
+dialog#rules, dialog#whatsnew, dialog#odds-info, dialog#season {
   border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(94vw, 680px); max-height: 88vh;
   background: var(--card); color: var(--ink); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
 }
-dialog#rules[open], dialog#whatsnew[open], dialog#odds-info[open] { display: flex; flex-direction: column; }
-dialog#rules::backdrop, dialog#whatsnew::backdrop, dialog#odds-info::backdrop { background: rgba(0, 0, 0, 0.35); }
+dialog#rules[open], dialog#whatsnew[open], dialog#odds-info[open], dialog#season[open] { display: flex; flex-direction: column; }
+dialog#rules::backdrop, dialog#whatsnew::backdrop, dialog#odds-info::backdrop, dialog#season::backdrop { background: rgba(0, 0, 0, 0.35); }
 .wn-date { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 6px; }
 footer p { margin: 4px 0; }
 footer .version { display: flex; align-items: center; gap: 6px; }
@@ -236,6 +239,35 @@ body.owner-mode section.week, body.owner-mode #status, body.owner-mode #banner, 
 .tile-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .owner-list { margin: 4px 0; padding-left: 20px; line-height: 1.5; }
 .owner-note { color: var(--muted); font-size: 14px; margin: 4px 0 8px; }
+.standings-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.standings-head h2 { margin: 22px 0 8px; }
+dialog#season { width: min(96vw, 760px); }
+.sc-controls { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; }
+.sc-play { min-width: 76px; min-height: 36px; }
+.sc-controls input[type="range"] { flex: 1 1 auto; accent-color: var(--quip); }
+.season-chart { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.sc-grid { stroke: var(--line); stroke-width: 1; }
+.sc-grid.zero { stroke: var(--muted); stroke-width: 1.5; }
+.sc-tick { fill: var(--muted); font-size: 12px; }
+.sc-week { fill: var(--ink); font-size: 15px; font-weight: 700; }
+.sc-cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.sc-owner .sc-line { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.sc-owner .sc-dot { fill: var(--c); stroke: var(--card); stroke-width: 2; }
+.sc-owner .sc-label { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.sc-owner.dim { opacity: 0.18; }
+.sc-owner.on .sc-line { stroke-width: 3.5; }
+.sc-legends { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.sc-legend { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 10px; font-size: 14px; }
+.sc-legend[aria-pressed="true"] { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); font-weight: 700; }
+.sc-swatch { display: inline-block; width: 14px; height: 4px; border-radius: 2px; background: var(--c); }
+.sc-tipbox { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 6px 0; background: var(--bg); }
+.sc-tipbox[hidden] { display: none; }
+.sc-tip-head { margin: 0 0 4px; font-weight: 700; }
+.sc-tip { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 18px; font-size: 14px; }
+.sc-tip li { display: flex; align-items: center; gap: 6px; break-inside: avoid; }
+.sc-tip .sc-val { margin-left: auto; font-variant-numeric: tabular-nums; }
+.sc-tip .pos { color: var(--pos); } .sc-tip .neg { color: var(--neg); }
+
 .odds-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 18px 0 6px; }
 .odds-title { margin: 0; font-size: 16px; }
 table.odds { width: 100%; }
@@ -288,7 +320,7 @@ body.empty section, body.empty #week, body.noweek section.week, body.nosettlemen
   </section>
   <section id="owner-page" hidden aria-live="polite"></section>
   <section>
-    <h2>Accumulated standings</h2>
+    <div class="standings-head"><h2>Accumulated standings</h2><button type="button" id="season-open" class="linklike">Season chart</button></div>
     <div id="standings"></div>
     <div id="odds"></div>
   </section>
@@ -298,6 +330,10 @@ body.empty section, body.empty #week, body.noweek section.week, body.nosettlemen
   </footer>
   <dialog id="card" aria-label="Player stats"><div id="card-body"></div><button type="button" id="card-share" class="share-btn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share</span></button></dialog>
   <div id="toast" role="status" popover="manual"></div>
+  <dialog id="season" aria-labelledby="season-title">
+    <div class="rules-head"><h2 id="season-title">The season so far</h2><button type="button" class="card-close" data-close aria-label="Close">&times;</button></div>
+    <div id="season-body" class="rules-body"></div>
+  </dialog>
   <dialog id="odds-info" aria-labelledby="odds-info-title">
     <div class="rules-head"><h2 id="odds-info-title">How these odds work</h2><button type="button" class="card-close" data-close aria-label="Close">&times;</button></div>
     <div id="odds-info-body" class="rules-body"></div>

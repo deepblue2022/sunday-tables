@@ -11,6 +11,7 @@ import { cardShareText, weekShareText, shareText, siteLink } from "./share.js";
 import { latestVersion, hasUnseen, tickerNote, whatsNewHtml } from "./whatsnew.js";
 import { ownerProfile, renderOwner } from "./owner.js";
 import { finishOdds, renderOdds, oddsInfoHtml } from "./odds.js";
+import { seasonSeries, renderSeasonChart, weekTooltip, seasonChartShell, scales, dims } from "./season-chart.js";
 
 // The fun facts (including the luck and close-call analytics) only change when the data files
 // do, so they are worked out once per load of the data (the ticker asks every few seconds).
@@ -411,7 +412,8 @@ $("rules").addEventListener("click", (e) => {
 // goes back.
 const ownerFromHash = () => {
   const m = /^#owner\/(.+)$/.exec(location.hash);
-  const key = m ? decodeURIComponent(m[1]) : null;
+  let key = null;
+  try { key = m ? decodeURIComponent(m[1]) : null; } catch { return null; }
   return key && state?.league.owners.some((o) => o.key === key) ? key : null;
 };
 function showOwner() {
@@ -466,6 +468,108 @@ $("whatsnew-open").addEventListener("click", () => {
   }
   $("whatsnew-dot").hidden = true;
 });
+// ---------- The season chart: seven lines that draw themselves, week by week ----------
+const MS_PER_WEEK = 650;
+let sc = { series: null, t: 0, highlight: null, raf: 0, last: 0 };
+const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+function drawSeason() {
+  const el = $("sc-chart");
+  if (!el || !sc.series) return;
+  el.innerHTML = renderSeasonChart(sc.series, state.league, { t: sc.t, highlight: sc.highlight, hover: sc.hover ?? null, width: el.clientWidth || 640 });
+  const i = Math.round(sc.t);
+  $("sc-week").value = String(i);
+  const w = sc.series.weeks[i];
+  $("sc-week").setAttribute("aria-valuetext", w === 0 ? "Start of the season" : `After Week ${w}`);
+}
+// everyone's totals for one week, under the chart
+function showWeekTip(i) {
+  sc.hover = i;
+  drawSeason();
+  $("sc-tipbox").innerHTML = weekTooltip(sc.series, state.league, i);
+  $("sc-tipbox").hidden = false;
+}
+function stopSeason() {
+  cancelAnimationFrame(sc.raf);
+  sc.raf = 0;
+  const b = $("sc-play");
+  if (b) b.textContent = sc.series && sc.t >= sc.series.weeks.length - 1 ? "Replay" : "Play";
+}
+function stepSeason(now) {
+  const n = sc.series.weeks.length - 1;
+  sc.t = Math.max(0, Math.min(n, sc.t + Math.max(0, now - sc.last) / MS_PER_WEEK));
+  sc.last = now;
+  drawSeason();
+  if (sc.t >= n) return stopSeason();
+  sc.raf = requestAnimationFrame(stepSeason);
+}
+function playSeason() {
+  if (!sc.series) return;
+  if (sc.t >= sc.series.weeks.length - 1) sc.t = 0;
+  sc.hover = null;
+  $("sc-tipbox").hidden = true;
+  sc.last = performance.now();
+  $("sc-play").textContent = "Pause";
+  sc.raf = requestAnimationFrame(stepSeason);
+}
+$("season-open").addEventListener("click", () => {
+  let series = null;
+  try {
+    series = seasonSeries(state.weekFiles, state.league, state.baseline);
+  } catch {
+    // the chart never stops the page
+  }
+  // opened from an owner's page: that owner's line starts picked out
+  const mine = ownerFromHash();
+  sc = { series, t: series ? (reducedMotion() ? series.weeks.length - 1 : 0) : 0, highlight: mine, hover: null, raf: 0, last: 0 };
+  $("season-body").innerHTML = seasonChartShell(series, state.league);
+  $("season").showModal();
+  if (!series) return;
+  if (mine) $("season-body").querySelector(`[data-sc-owner="${CSS.escape(mine)}"]`)?.setAttribute("aria-pressed", "true");
+  drawSeason();
+  if (reducedMotion()) stopSeason();
+  else playSeason();
+});
+$("season").addEventListener("close", stopSeason);
+window.addEventListener("resize", () => {
+  if ($("season").open) drawSeason();
+});
+$("season").addEventListener("click", (e) => {
+  if (e.target === $("season") || e.target.closest?.("[data-close]")) return $("season").close();
+  if (e.target.closest?.("#sc-play")) return sc.raf ? stopSeason() : playSeason();
+  const leg = e.target.closest?.("[data-sc-owner]");
+  if (leg) {
+    sc.highlight = sc.highlight === leg.dataset.scOwner ? null : leg.dataset.scOwner;
+    $("season-body").querySelectorAll("[data-sc-owner]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scOwner === sc.highlight)));
+    drawSeason();
+  }
+});
+$("season").addEventListener("input", (e) => {
+  if (e.target.id !== "sc-week") return;
+  sc.t = Number(e.target.value);
+  stopSeason();
+  showWeekTip(sc.t);
+});
+// hover or tap on the chart: a crosshair and everyone's totals that week
+function showWeekAt(e) {
+  const svg = e.target.closest?.(".season-chart");
+  if (!svg || !sc.series) return;
+  const box = svg.getBoundingClientRect();
+  const s = scales(sc.series, dims($("sc-chart").clientWidth || 640));
+  const vx = ((e.clientX - box.left) / box.width) * s.W;
+  const i = Math.max(0, Math.min(Math.floor(sc.t), Math.round(((vx - s.PAD.left) / (s.W - s.PAD.left - s.PAD.right)) * s.n)));
+  if (sc.hover === i) return;
+  showWeekTip(i);
+}
+$("season").addEventListener("pointermove", (e) => {
+  if (!sc.raf) showWeekAt(e);
+});
+$("season").addEventListener("pointerdown", (e) => {
+  if (e.target.closest?.(".season-chart")) {
+    stopSeason();
+    showWeekAt(e);
+  }
+});
+
 // ---------- "How these odds work" ----------
 $("odds").addEventListener("click", (e) => {
   if (!e.target.closest?.("[data-odds-info]")) return;
