@@ -11,6 +11,7 @@ import { cardShareText, weekShareText, shareText, siteLink } from "./share.js";
 import { latestVersion, hasUnseen, tickerNote, whatsNewHtml } from "./whatsnew.js";
 import { ownerProfile, renderOwner } from "./owner.js";
 import { finishOdds, renderOdds, oddsInfoHtml } from "./odds.js";
+import { aiBoard, renderAiBoard } from "./ai-board.js";
 import { seasonSeries, renderSeasonChart, weekTooltip, seasonChartShell, scales, dims } from "./season-chart.js";
 
 // The fun facts (including the luck and close-call analytics) only change when the data files
@@ -416,6 +417,12 @@ const ownerFromHash = () => {
   try { key = m ? decodeURIComponent(m[1]) : null; } catch { return null; }
   return key && state?.league.owners.some((o) => o.key === key) ? key : null;
 };
+// the week on now, for its live AI table: the latest week with an AI draft that isn't recorded
+function liveAiWeek() {
+  const live = [...(model?.weeks ?? [])].reverse().find((w) => state.weekFiles.find((f) => f.season === w.season && f.week === w.week && f.ai_draft && !f.recorded));
+  const liveFile = live && state.weekFiles.find((f) => f.season === live.season && f.week === live.week);
+  return live ? { weekFile: liveFile, result: live.result ?? live.placeholder ?? null, players: live.players ?? {} } : null;
+}
 function showOwner() {
   const owner = ownerFromHash();
   document.body.classList.toggle("owner-mode", Boolean(owner));
@@ -424,11 +431,7 @@ function showOwner() {
   if (!owner || !state) return;
   let html;
   try {
-    // the week on now, for its live AI table: the latest week with an AI draft that isn't recorded
-    const live = [...(model?.weeks ?? [])].reverse().find((w) => state.weekFiles.find((f) => f.season === w.season && f.week === w.week && f.ai_draft && !f.recorded));
-    const liveFile = live && state.weekFiles.find((f) => f.season === live.season && f.week === live.week);
-    const current = live ? { weekFile: liveFile, result: live.result ?? live.placeholder ?? null, players: live.players ?? {} } : null;
-    html = renderOwner(ownerProfile({ owner, weekFiles: state.weekFiles, league: state.league, baseline: state.baseline, current, odds: seasonOdds() }));
+    html = renderOwner(ownerProfile({ owner, weekFiles: state.weekFiles, league: state.league, baseline: state.baseline, current: liveAiWeek(), odds: seasonOdds() }));
   } catch (err) {
     html = `<p class="card-msg">This page couldn't be shown: ${esc(err.message)}</p>`;
   }
@@ -511,6 +514,22 @@ function playSeason() {
   $("sc-play").textContent = "Pause";
   sc.raf = requestAnimationFrame(stepSeason);
 }
+// ---------- Owners vs the AI (a popup from the standings) ----------
+$("ai-open").addEventListener("click", () => {
+  let html;
+  try {
+    html = renderAiBoard(aiBoard(state.weekFiles, state.league, liveAiWeek()), state.league);
+  } catch (err) {
+    html = `<p class="card-msg">This couldn't be shown: ${esc(err.message)}</p>`;
+  }
+  setHtml("ai-body", html);
+  $("ai").showModal();
+  $("ai-body").scrollTop = 0;
+});
+$("ai").addEventListener("click", (e) => {
+  if (e.target === $("ai") || e.target.closest?.("[data-close]")) $("ai").close();
+});
+
 $("season-open").addEventListener("click", () => {
   let series = null;
   try {

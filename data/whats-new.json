@@ -1,6 +1,14 @@
 {
  "versions": [
   {
+   "version": "1.18.0",
+   "date": "2026-12-21",
+   "notes": [
+    "Owners vs the AI: tap \"vs the AI\" by the standings to see each week who did best against the AI's mock draft, everyone's points for or against it, and the season so far. The week on now shows live."
+   ],
+   "ticker": "New on the site: \"vs the AI\" by the standings. Who beat the AI this week, and who it beat."
+  },
+  {
    "version": "1.17.0",
    "date": "2026-12-17",
    "notes": [

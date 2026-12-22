@@ -174,12 +174,12 @@ td.diff.neg { color: var(--neg); }
 .ai-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px;
   background: color-mix(in srgb, var(--quip) 16%, var(--card)); box-shadow: inset 0 0 0 2px var(--quip); }
 /* The Rules popup: like the stats card, but big; the rules scroll inside it, the heading stays. */
-dialog#rules, dialog#whatsnew, dialog#odds-info, dialog#season {
+dialog#rules, dialog#whatsnew, dialog#odds-info, dialog#season, dialog#ai {
   border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(94vw, 680px); max-height: 88vh;
   background: var(--card); color: var(--ink); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
 }
-dialog#rules[open], dialog#whatsnew[open], dialog#odds-info[open], dialog#season[open] { display: flex; flex-direction: column; }
-dialog#rules::backdrop, dialog#whatsnew::backdrop, dialog#odds-info::backdrop, dialog#season::backdrop { background: rgba(0, 0, 0, 0.35); }
+dialog#rules[open], dialog#whatsnew[open], dialog#odds-info[open], dialog#season[open], dialog#ai[open] { display: flex; flex-direction: column; }
+dialog#rules::backdrop, dialog#whatsnew::backdrop, dialog#odds-info::backdrop, dialog#season::backdrop, dialog#ai::backdrop { background: rgba(0, 0, 0, 0.35); }
 .wn-date { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 6px; }
 footer p { margin: 4px 0; }
 footer .version { display: flex; align-items: center; gap: 6px; }
@@ -239,8 +239,23 @@ body.owner-mode section.week, body.owner-mode #status, body.owner-mode #banner, 
 .tile-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .owner-list { margin: 4px 0; padding-left: 20px; line-height: 1.5; }
 .owner-note { color: var(--muted); font-size: 14px; margin: 4px 0 8px; }
-.standings-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.standings-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0 10px; flex-wrap: wrap; }
 .standings-head h2 { margin: 22px 0 8px; }
+.standings-links { display: flex; gap: 0 14px; flex-wrap: wrap; justify-content: flex-end; }
+.ai-weeks { margin: 8px 0 12px; padding-left: 20px; }
+.ai-weeks li { margin: 4px 0; }
+table.ai-board { width: 100%; }
+table.ai-board th, table.ai-board td { padding: 7px 10px; text-align: right; white-space: nowrap; }
+table.ai-board th:first-child { text-align: left; }
+table.ai-board td.ai-up { color: var(--pos); }
+table.ai-board td.ai-down { color: var(--neg); }
+table.ai-board td.ai-live { font-style: italic; }
+table.ai-board .ai-total { font-weight: 700; }
+.ai-star { margin-right: 3px; }
+.ai-sofar { display: block; font-size: 0.75em; font-weight: 400; opacity: 0.75; }
+table.ai-board tbody th { position: sticky; left: 0; background: var(--card); box-shadow: 1px 0 0 var(--line); }
+table.ai-board thead th:first-child { position: sticky; left: 0; box-shadow: 1px 0 0 var(--line); }
+@media (max-width: 480px) { table.ai-board th, table.ai-board td { padding: 6px 6px; font-size: 0.92em; } }
 dialog#season { width: min(96vw, 760px); }
 .sc-controls { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; }
 .sc-play { min-width: 76px; min-height: 36px; }
@@ -320,7 +335,7 @@ body.empty section, body.empty #week, body.noweek section.week, body.nosettlemen
   </section>
   <section id="owner-page" hidden aria-live="polite"></section>
   <section>
-    <div class="standings-head"><h2>Accumulated standings</h2><button type="button" id="season-open" class="linklike">Season chart</button></div>
+    <div class="standings-head"><h2>Accumulated standings</h2><span class="standings-links"><button type="button" id="ai-open" class="linklike">vs the AI</button><button type="button" id="season-open" class="linklike">Season chart</button></span></div>
     <div id="standings"></div>
     <div id="odds"></div>
   </section>
@@ -333,6 +348,10 @@ body.empty section, body.empty #week, body.noweek section.week, body.nosettlemen
   <dialog id="season" aria-labelledby="season-title">
     <div class="rules-head"><h2 id="season-title">The season so far</h2><button type="button" class="card-close" data-close aria-label="Close">&times;</button></div>
     <div id="season-body" class="rules-body"></div>
+  </dialog>
+  <dialog id="ai" aria-labelledby="ai-title">
+    <div class="rules-head"><h2 id="ai-title">Owners vs the AI</h2><button type="button" class="card-close" data-close aria-label="Close">&times;</button></div>
+    <div id="ai-body" class="rules-body"></div>
   </dialog>
   <dialog id="odds-info" aria-labelledby="odds-info-title">
     <div class="rules-head"><h2 id="odds-info-title">How these odds work</h2><button type="button" class="card-close" data-close aria-label="Close">&times;</button></div>
