@@ -1,6 +1,22 @@
 {
  "versions": [
   {
+   "version": "1.20.0",
+   "date": "2026-12-23",
+   "notes": [
+    "A cleaner look: open tables instead of boxes, and links under the title that jump to each one. Touchdowns, two-point tries and field goals are acted out right on the player's spot as they happen, the leader gets a crown and pot winners a trophy. Christmas week turns the top red, with snow."
+   ],
+   "ticker": "New look on the site: live touchdowns acted out right on the player's spot, a crown for the leader, and a little snow for Christmas week."
+  },
+  {
+   "version": "1.19.0",
+   "date": "2026-12-23",
+   "notes": [
+    "The Christmas Day pool: Week 16 has a third table, like Thanksgiving's, for the three Christmas Day games. Same rules: QB, two RBs, two WR/TEs from five different teams and a kicker for the tiebreak; $20 each, the best total takes the $140."
+   ],
+   "ticker": "New this week: the Christmas Day pool, the Thanksgiving pool's rules on December 25. $20 each, winner takes $140."
+  },
+  {
    "version": "1.18.0",
    "date": "2026-12-21",
    "notes": [

@@ -76,7 +76,7 @@ export function renderTeamTable(result, league, columns, fmtKickoff = null) {
   return `${wrap(table, team.provisional)}<p class="pot">${esc(line)}</p>`;
 }
 
-// The Thanksgiving Day pool (RULES.md rule 6): QB, RB, RB, WR, WR and a kicker. The total leaves
+// The holiday pool (Thanksgiving Day or Christmas Day, RULES.md rule 6): QB, RB, RB, WR, WR and a kicker. The total leaves
 // the kicker out; the kicker's points (shown in that box) only break a tie on the total.
 export function renderThanksgiving(result, league, columns, fmtKickoff = null) {
   const tg = result.thanksgiving;
@@ -164,7 +164,7 @@ export function statRows(stats) {
   }
   if (b.twoPt) rows.push({ label: "2-pt", line: "conversion", points: String(b.twoPt) });
   if (s.fgAtt || s.xpAtt) {
-    // a kicker (Thanksgiving Day pool tiebreak): 3 per field goal, 1 per extra point
+    // a kicker (the holiday pools' tiebreak): 3 per field goal, 1 per extra point
     rows.push({ label: "Kick", line: `${s.fgMade ?? 0}/${s.fgAtt ?? 0} FG, ${s.xpMade ?? 0}/${s.xpAtt ?? 0} XP`, points: pts(3 * (s.fgMade ?? 0), s.xpMade ?? 0) });
   }
   return rows;
@@ -287,7 +287,7 @@ export function renderSettlement(result, league, sort = null) {
     ["team", "Team"],
     ["lightning", "Lightning"],
     ["teamPot", "Team pot"],
-    ...(result.thanksgiving ? [["thanksgiving", "Turkey"]] : []), // the Thanksgiving Day pool (short: fits a phone)
+    ...(result.thanksgiving ? [["thanksgiving", result.thanksgiving.short ?? "Turkey"]] : []), // the holiday pool (short: fits a phone)
     ["total", "Week"],
   ];
   const head = `<tr>${cols.map(([key, label]) => sortHead(key, label, sort)).join("")}</tr>`;

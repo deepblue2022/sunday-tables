@@ -11,7 +11,7 @@
   color-scheme: light dark;
   --bg: #f6f7f9; --card: #ffffff; --ink: #16181d; --muted: #566074; --line: #dfe3ea;
   --win: #e7f6ec; --win-ink: #0b6b34; --pos: #0b7a3b; --neg: #b42318; --live: #c2410c;
-  --quip: #6d4bd8; --head: #eef1f6; --warn-bg: #fff4e5; --warn-ink: #8a4b00; --err-bg: #fde8e7; --err-ink: #8f1d15;
+  --quip: #6d4bd8; --warn-bg: #fff4e5; --warn-ink: #8a4b00; --err-bg: #fde8e7; --err-ink: #8f1d15;
   /* the season chart's owner colors, in league order (validated for color blindness) */
   --o1: #257de0; --o2: #f47230; --o3: #00b894; --o4: #f2a600; --o5: #ee7fac; --o6: #008a17; --o7: #6a4ce2;
 }
@@ -19,7 +19,7 @@
   :root {
     --bg: #0f1216; --card: #171b21; --ink: #e8ebf0; --muted: #98a2b3; --line: #2a303a;
     --win: #143222; --win-ink: #7ee2a8; --pos: #5fd693; --neg: #ff8b80; --live: #ffa15c;
-    --quip: #b39bff; --head: #1d222a; --warn-bg: #3a2a10; --warn-ink: #ffd08a; --err-bg: #3d1614; --err-ink: #ffb4ac;
+    --quip: #b39bff; --warn-bg: #3a2a10; --warn-ink: #ffd08a; --err-bg: #3d1614; --err-ink: #ffb4ac;
     --o1: #338ced; --o2: #e76624; --o3: #00a888; --o4: #d28e05; --o5: #e24d8b; --o6: #0aac23; --o7: #9887ef;
   }
 }
@@ -33,7 +33,6 @@ body {
 main { max-width: 1100px; margin: 0 auto; padding: 12px 12px 40px; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
 h1 { font-size: 20px; margin: 0; flex: 1 1 auto; }
-h2 { font-size: 16px; margin: 22px 0 8px; }
 h3 { font-size: 13px; margin: 14px 0 6px; color: var(--muted); font-weight: 600; }
 select, button {
   font: inherit; font-size: 16px; color: inherit; background: var(--card); border: 1px solid var(--line);
@@ -54,13 +53,11 @@ button:disabled { opacity: 0.5; cursor: default; }
   #refresh .wide { display: none; }
   #refresh .narrow { display: inline; font-size: 18px; line-height: 1; }
 }
-#status { color: var(--muted); margin: 0 0 4px; }
 /* The live ticker: a one-line bar pinned to the top of the screen while a game is on. */
 #quip {
   position: sticky; top: 0; z-index: 5;
-  display: flex; align-items: center; gap: 8px; margin: 6px 0 8px; padding: 6px 12px 6px 12px;
-  background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--quip); border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  display: flex; align-items: center; gap: 8px; margin: -22px calc(50% - 50vw) 18px; padding: 8px calc(50vw - 50%);
+  background: var(--card); border-bottom: 1px solid var(--line);
   overflow: hidden; /* the flip and the scroll stay inside the bar */
 }
 #quip[hidden] { display: none; }
@@ -80,20 +77,19 @@ button#quip-text {
 }
 button#quip-text.fact { font-weight: 400; }
 button#quip-text:focus-visible { outline: 2px solid var(--quip); outline-offset: 2px; border-radius: 4px; }
-#banner { background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
+#banner { background: var(--warn-bg); color: var(--warn-ink); border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
 #banner.error { background: var(--err-bg); color: var(--err-ink); }
 #banner p { margin: 2px 0; }
 .table-wrap {
-  overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  overflow-x: auto; overflow-y: hidden; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--line);
   -webkit-overflow-scrolling: touch;
 }
-.table-wrap.prov { border-style: dashed; border-color: var(--muted); }
+.table-wrap.prov { border-top-style: dashed; border-top-color: var(--muted); }
 table { border-collapse: separate; border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
 tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
-thead th { background: var(--head); font-size: 12px; font-weight: 600; color: var(--muted); }
-th:first-child { text-align: left; position: sticky; left: 0; z-index: 1; background: var(--card); }
-thead th:first-child { background: var(--head); }
+thead th { color: var(--muted); }
+th:first-child { text-align: left; position: sticky; left: 0; z-index: 4; background: var(--card); }
 button.sort {
   all: unset; cursor: pointer; display: block; width: 100%; text-align: inherit;
   -webkit-tap-highlight-color: transparent;
@@ -168,7 +164,7 @@ td.diff.pos { color: var(--pos); }
 td.diff.neg { color: var(--neg); }
 .owner-mock td.cell { padding: 8px 14px 8px 10px; vertical-align: top; }
 .owner-mock .cell .pname, .owner-mock .cell .pts { display: block; }
-.owner-mock td.cell.ai { background: color-mix(in srgb, var(--quip) 16%, var(--card)); box-shadow: inset 0 0 0 2px var(--quip); }
+.owner-mock tbody tr td.cell.ai { background: color-mix(in srgb, var(--quip) 16%, var(--card)); box-shadow: inset 0 0 0 2px var(--quip); }
 .owner-mock .cell .ai-pts { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .owner-mock tr.ai-row th { color: var(--quip); }
 .ai-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px;
@@ -221,11 +217,10 @@ a.owner-link { color: inherit; text-decoration: none; }
 a.owner-link:hover, a.owner-link:focus-visible { text-decoration: underline; }
 body.owner-mode section.week, body.owner-mode #status, body.owner-mode #banner, body.owner-mode #odds { display: none !important; }
 #owner-page[hidden] { display: none; }
-.owner-head h2 { margin: 6px 0 2px; font-size: 22px; }
 .owner-back { font-size: 14px; color: var(--muted); }
 .owner-sub { margin: 0 0 10px; color: var(--muted); }
-.owner-sub .pos, .tiles .pos, .owner-note .pos, .owner-left .pos { color: var(--pos); }
-.owner-sub .neg, .tiles .neg, .owner-note .neg, .owner-left .neg { color: var(--neg); }
+.owner-sub .pos, .tiles .pos, .owner-note .pos { color: var(--pos); }
+.owner-sub .neg, .tiles .neg, .owner-note .neg { color: var(--neg); }
 .owner-chart { width: 100%; max-width: 560px; height: auto; display: block; margin: 4px 0 10px; }
 .owner-chart rect.up { fill: var(--pos); }
 .owner-chart rect.down { fill: var(--neg); }
@@ -233,15 +228,14 @@ body.owner-mode section.week, body.owner-mode #status, body.owner-mode #banner, 
 .owner-chart .zero { stroke: var(--line); stroke-width: 1; }
 .owner-chart .wk { font-size: 8px; fill: var(--muted); text-anchor: middle; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 8px 0 4px; }
-.tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
-.tile-label { font-size: 12px; color: var(--muted); }
-.tile-value { font-size: 18px; font-weight: 700; margin-top: 2px; }
-.tile-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.tile { border-top: 1px solid var(--line); padding: 12px 0; }
+.tile-label { color: var(--muted); }
+.tile-value { font-weight: 700; margin-top: 2px; }
+.tile-sub { color: var(--muted); margin-top: 2px; }
 .owner-list { margin: 4px 0; padding-left: 20px; line-height: 1.5; }
 .owner-note { color: var(--muted); font-size: 14px; margin: 4px 0 8px; }
 .standings-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0 10px; flex-wrap: wrap; }
-.standings-head h2 { margin: 22px 0 8px; }
-.standings-links { display: flex; gap: 0 14px; flex-wrap: wrap; justify-content: flex-end; }
+.standings-links { display: flex; gap: 0 10px; justify-content: flex-end; }
 .ai-weeks { margin: 8px 0 12px; padding-left: 20px; }
 .ai-weeks li { margin: 4px 0; }
 table.ai-board { width: 100%; }
@@ -283,17 +277,333 @@ dialog#season { width: min(96vw, 760px); }
 .sc-tip .sc-val { margin-left: auto; font-variant-numeric: tabular-nums; }
 .sc-tip .pos { color: var(--pos); } .sc-tip .neg { color: var(--neg); }
 
-.odds-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 18px 0 6px; }
-.odds-title { margin: 0; font-size: 16px; }
+.odds-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 table.odds { width: 100%; }
 table.odds th, table.odds td { padding: 8px 14px; }
 .owner-odds { margin: 2px 0 8px; font-size: 15px; }
 #owner-page h4 { margin: 14px 0 6px; font-size: 15px; }
 .owner-mock-old { margin: 10px 0; }
 .owner-mock-old summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
-table.owner-left td.line { text-align: left; white-space: normal; }
-footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
 body.empty section, body.empty #week, body.noweek section.week, body.nosettlement #settlement-section { display: none; }
+
+/* ---------- The look (v1.20): an open page, no cards ----------
+   One surface: tables sit straight on the page, set off by thin rules round the column
+   headings, faint stripes and white space around. Headings line up with what is under them. Color is kept for what
+   matters: who won, money up, and the totals. --brand is the band across the top, --accent the mark
+   of a player who just scored. Christmas week (body.xmas, set by js/app.js) only changes the band. */
+:root {
+  --bg: #ffffff; --card: #ffffff; --ink: #11161f; --muted: #5b6575; --line: #e9ecf1; --rule: #b9c1cd; --stripe: #f8f9fb; --key: #eef3fb;
+  --brand: #0f1f38; --brand-line: #1f56b0; --accent: #f2b500; --on-brand: #ffffff; --edge: 24px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0e1217; --card: #0e1217; --ink: #eceff4; --muted: #9aa5b5; --line: #20262f; --rule: #465162; --stripe: #12171e; --key: #172233; --brand: #0a1526; --brand-line: #7fb0ff; --accent: #f5c344; }
+}
+@media (max-width: 700px) { :root { --edge: 16px; } }
+main { max-width: 1160px; padding: 0 var(--edge) 48px; }
+/* the band runs the full width of the window; its contents line up with the page */
+header {
+  position: relative; overflow: hidden; background: var(--brand); color: var(--on-brand); min-height: 60px;
+  margin: 0 calc(50% - 50vw); padding: 10px calc(50vw - 50%); gap: 8px;
+}
+h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+header select, header button { background: rgba(255, 255, 255, 0.1); color: var(--on-brand); border-color: transparent; border-radius: 6px; }
+header select option { color: #16181d; background: #ffffff; }
+header button:hover, header select:hover { background: rgba(255, 255, 255, 0.2); }
+header :focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+#updated { color: rgba(255, 255, 255, 0.7); }
+@media (max-width: 480px) { h1 { font-size: 18px; } header { min-height: 0; padding-top: 8px; padding-bottom: 8px; gap: 2px 6px; } #updated { font-size: 12px; } }
+@media (max-width: 385px) { :root { --edge: 12px; } h1 { font-size: 16px; } header { gap: 2px 4px; } header select, header button { padding-left: 6px; padding-right: 6px; } }
+/* the row of section links under the band */
+#sections {
+  display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none;
+  margin: 0 calc(50% - 50vw) 22px; padding: 0 calc(50vw - 50%); border-bottom: 1px solid var(--line);
+}
+#sections::-webkit-scrollbar { display: none; }
+#sections button {
+  flex: none; min-height: 44px; padding: 3px 0 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0;
+  background: none; color: var(--ink); font-size: 14px; font-weight: 500;
+}
+#sections button:hover, #sections button:focus-visible { border-bottom-color: var(--brand-line); }
+body.owner-mode #sections, body.empty #sections, body.noweek #sections { display: none; }
+body.owner-mode header, body.empty header, body.noweek header { margin-bottom: 22px; }
+@media (max-width: 480px) { body.owner-mode header, body.empty header, body.noweek header { margin-bottom: 16px; } }
+body.nosettlement #sections [data-to="settlement-section"] { display: none; }
+#sections button[hidden] { display: none; }
+/* a link stops with the heading just clear of the pinned ticker (39px); flow-root keeps the heading's
+   own margin inside its section, so it stops at the same place at every width */
+main > section { display: flow-root; scroll-margin-top: 16px; }
+main > section[hidden] { display: none; }
+main h2:focus { outline: none; } /* focus lands there from a link: the jump itself shows it */
+@media (max-width: 480px) { #sections { gap: 14px; margin-bottom: 16px; } #sections button { font-size: 13.5px; } }
+/* a week with a holiday pool has six links: closer together on a phone, so they all fit */
+@media (max-width: 480px) { #sections:has(#nav-pool:not([hidden])) { gap: 9px; } }
+@media (max-width: 385px) { #sections:has(#nav-pool:not([hidden])) button { font-size: 12.5px; } }
+@media (max-width: 340px) { #sections { gap: 8px; } #sections:has(#nav-pool:not([hidden])) { gap: 6px; } #sections:has(#nav-pool:not([hidden])) button { font-size: 11.5px; } }
+h2 { font-size: 19px; line-height: 1.3; font-weight: 750; letter-spacing: -0.01em; margin: 36px 0 10px; }
+#status h2 { font-size: 26px; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+#status p { margin: 4px 0 0; color: var(--muted); }
+table.odds th, table.odds td { padding: 6px 10px; }
+table.odds thead th { padding: 8px 10px; }
+table.odds td.total { font-size: 15px; font-weight: 600; }
+h3 { margin-top: 24px; font-size: 14px; color: var(--ink); }
+thead th {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+  padding-top: 7px; padding-bottom: 6px; background: var(--bg); border-bottom: 1px solid var(--rule);
+}
+tbody th, tbody td { padding-top: 5px; padding-bottom: 5px; }
+tbody tr:nth-child(even) th, tbody tr:nth-child(even) td { background: var(--stripe); }
+table.card-stats tbody tr th, table.card-stats tbody tr td { background: none; }
+/* the column that decides it, tinted: the totals */
+table.team tbody tr td.total, table tbody tr:nth-child(n) td.net { background: var(--key); }
+tbody tr.win th, tbody tr.win td, tbody tr td.cell.win, table.team tbody tr.win td.total { background: var(--win); }
+thead th:first-child { background: var(--bg); }
+tbody th:first-child { font-weight: 700; }
+/* a player column's heading sits over its names; money and totals stay right */
+table.lightning thead th, table.team thead th:not(:last-child) { text-align: left; }
+.pname { font-size: 13px; }
+.pts, td.total { font-size: 17px; font-weight: 700; }
+td.money.neg:not(.net) { color: var(--muted); } /* most amounts are losses: only the totals are red */
+tbody tr:not(.win):hover th, tbody tr:not(.win):hover td:not(.win):not(.ai) { background: color-mix(in srgb, var(--ink) 6%, var(--card)); }
+select.thru { border-color: transparent; background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 6px; font-size: 16px; min-height: 28px; }
+.pot { margin: 12px 0 0; font-weight: 700; }
+.pick-key, .mock-key { margin-left: 0; }
+button { border-radius: 6px; }
+button.share-btn { font-size: 14px; font-weight: 600; padding: 6px 12px; }
+button.linklike { font-size: 14px; color: var(--ink); text-underline-offset: 3px; text-decoration-color: var(--muted); }
+.odds-head button.linklike, .standings-links button.linklike { font-size: 13px; white-space: nowrap; }
+.standings-head h2 { white-space: nowrap; }
+thead th { vertical-align: bottom; }
+@media (max-width: 480px) { #quip { margin-top: -16px; } }
+.tiles { gap: 0 28px; }
+.tile-label, .tile-sub { font-size: 13px; }
+.tile-value { font-size: 20px; }
+.owner-head h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin: 8px 0 4px; }
+#owner-page h3 { font-size: 17px; margin: 28px 0 8px; }
+footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+/* elsewhere they reach out by the cells' own padding, so the names line up with the headings */
+@media (min-width: 701px) { main > section .table-wrap { margin-left: -10px; margin-right: -10px; } }
+/* on a phone the tables run to both edges of the screen, in line with the text */
+@media (max-width: 700px) {
+  main > section .table-wrap { margin-left: calc(-1 * var(--edge)); margin-right: calc(-1 * var(--edge)); }
+  table.standings th, table.standings td { padding-left: 8px; padding-right: 8px; }
+  main > section .table-wrap th:first-child { padding-left: var(--edge); }
+  main > section .table-wrap td:last-child, main > section .table-wrap th:last-child { padding-right: var(--edge); }
+}
+/* on a wide screen the week's settlement and the standings share a row, wide enough for both in a
+   live holiday week (their fullest); the odds follow underneath */
+@media (min-width: 1060px) {
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); column-gap: 48px; }
+  main > * { grid-column: 1 / -1; min-width: 0; }
+  #settlement-section { grid-column: 1; }
+  #standings-section { grid-column: 2; }
+  body.owner-mode #standings-section, body.nosettlement #standings-section, body.noweek #standings-section { grid-column: 1 / -1; }
+}
+
+/* Christmas week: the band turns red, with a little snow, and the pool's table gets a ribbon */
+body.xmas { --brand: #8f1623; --brand-line: #c0202f; --holly: #0d6b3c; }
+@media (prefers-color-scheme: dark) { body.xmas { --brand: #641019; --brand-line: #ff7a82; --holly: #12824a; } }
+body.xmas header::after { /* snow: two layers of small dots drifting down */
+  content: ""; position: absolute; inset: -40px 0 0 0; pointer-events: none; opacity: 0.45;
+  background-image:
+    radial-gradient(circle, #fff 1.2px, transparent 1.8px),
+    radial-gradient(circle, #fff 0.8px, transparent 1.3px);
+  background-size: 46px 46px, 27px 27px; background-position: 0 0, 13px 9px;
+  animation: snow 9s linear infinite;
+}
+@keyframes snow { to { background-position: 46px 46px, 40px 63px; } } /* whole tiles, so it loops without a jump */
+@media (prefers-reduced-motion: reduce) { body.xmas header::after { animation: none; } }
+body.xmas header > * { position: relative; z-index: 1; }
+body.xmas #thanksgiving-section .table-wrap { /* a red, white and green ribbon along the top */
+  padding-top: 5px; border-top: 0;
+  background: repeating-linear-gradient(-45deg, #d42a35 0 10px, #ffffff 10px 20px, var(--holly) 20px 30px, #ffffff 30px 40px) top / 100% 5px no-repeat;
+}
+body.xmas #thanksgiving-section h2::after { content: "\1F384"; margin-left: 8px; font-size: 17px; }
+
+/* ---------- Motion (js/fx.js adds the classes): all of it off for reduced motion ---------- */
+/* the page comes in: each section rises into place, one after another */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+body:not(.empty) main > section:not([hidden]) { animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+body:not(.empty) main > section:nth-of-type(2) { animation-delay: 0.06s; }
+body:not(.empty) main > section:nth-of-type(3) { animation-delay: 0.12s; }
+body:not(.empty) main > section:nth-of-type(4) { animation-delay: 0.18s; }
+body:not(.empty) main > section:nth-of-type(5) { animation-delay: 0.24s; }
+body:not(.empty) main > section:nth-of-type(n+6) { animation-delay: 0.3s; }
+header { animation: rise 0.45s ease-out both; }
+/* a player just scored (js/fx.js): the play is acted out over the name and score, which stay in view */
+td.cell { transition: box-shadow 0.4s ease-out; }
+td.cell.bump { box-shadow: inset 0 0 0 2px var(--accent); }
+td.cell .pts.pop { display: inline-block; animation: pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+button.pcell { position: relative; }
+.play { pointer-events: none; }
+.play i, .play em { font-style: normal; font-weight: 400; }
+.play { position: absolute; inset: 2px; overflow: hidden; border-radius: 6px; container-type: size; }
+/* the word takes the live tag's place, beside the score, as the runner or ball fades */
+td.cell.bump .tag { visibility: hidden; }
+.play em {
+  position: absolute; right: 6px; bottom: 3px; font-size: 16px; line-height: 1.2; font-weight: 800; white-space: nowrap; color: var(--pos);
+  animation: word 1.3s ease-out both;
+}
+@keyframes word { 0% { opacity: 0; transform: scale(0.4); } 15% { opacity: 1; transform: scale(1.25); } 28%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+.play .scene { position: absolute; inset: 0; animation: scene 1.7s linear both; }
+@keyframes scene { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
+/* yards only: just the yellow first-down line crossing the box and a small "+1" */
+.play .line { position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: var(--accent); animation: chains 0.85s ease-out both; }
+@keyframes chains { from { transform: translateX(0); opacity: 1; } 80% { opacity: 1; } to { transform: translateX(100cqw); opacity: 0; } }
+.play.yards em { font-size: 13px; }
+/* The players (js/players.js) stand a little taller than the box. Places are in shares of the box: cqw across, cqh up. */
+.play:not(.yards) { z-index: 3; overflow: visible; overflow: clip visible; }
+.play .actor { position: absolute; left: 0; bottom: -14cqh; }
+.pl {
+  --shirt: #1c56b8; --dark: #123a80; --gold: #f2b500; --ink: #101a2b; display: block; height: 136cqh; width: auto; overflow: visible;
+  fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round;
+  filter: drop-shadow(0.5px 0 0 #fff) drop-shadow(-0.5px 0 0 #fff) drop-shadow(0 0.5px 0 #fff) drop-shadow(0 -0.5px 0 #fff); /* a white edge, like a sticker, to stand out from the name */
+}
+body.xmas .pl { --shirt: #c21f2e; --dark: #8a121d; --gold: #14834f; }
+.pl .shirt, .pl .sock { fill: var(--shirt); }
+.pl .helmet { fill: var(--gold); }
+.pl .pants { fill: #f4f6fa; }
+.pl .skin { fill: #9a5f38; }
+.pl .glove { fill: #f4f6fa; }
+.pl .shoe { fill: #28334a; }
+.pl .visor { fill: #16233d; }
+.pl .ball { fill: #8f4716; }
+.pl .ear { fill: var(--ink); stroke: none; }
+.pl .shade { fill: var(--ink); fill-opacity: 0.22; stroke: none; }
+.pl .glint { fill: #8fc3ff; fill-opacity: 0.75; stroke: none; }
+.pl .sole, .pl .chalk, .pl .band, .pl .wrap { stroke: #fff; stroke-width: 2; }
+.pl .chalk { stroke-width: 1.4; }
+.pl .trim { stroke: var(--gold); stroke-width: 2.6; }
+.pl .piping { stroke: var(--shirt); stroke-width: 3; }
+.pl .belt { stroke: var(--ink); stroke-width: 2.6; }
+.pl .fold { stroke-opacity: 0.3; }
+.pl .ridge { stroke: #fff; stroke-width: 3.4; }
+.pl .shine { stroke: #fff; stroke-width: 2.4; stroke-opacity: 0.55; }
+.pl .mask { stroke: #8391a8; stroke-width: 2.2; }
+.pl .no { fill: #fff; stroke: none; font: 800 17px/1 system-ui, sans-serif; letter-spacing: -1px; text-anchor: middle; }
+.pl .farside, .pl .far { --shirt: var(--dark); }
+.pl .farside .skin, .pl .far .skin { fill: #6e4327; }
+.pl .far .pants, .pl .far .glove { fill: #aeb4bf; }
+/* a run: the running back sprints across the box */
+.rushTD .actor { animation: run 1.55s linear both; }
+@keyframes run { from { transform: translateX(-100%); } to { transform: translateX(calc(100cqw - 96%)); } }
+/* the sprint: one stride is 0.46s; the far leg is half a stride behind the near one */
+.rb .bob { transform-origin: 50px 68px; animation: bob 0.23s ease-in-out infinite; }
+.rb .hip { animation: hip 0.46s linear infinite; }
+.rb .knee { animation: knee 0.46s linear infinite; }
+.rb .ankle { animation: ankle 0.46s linear infinite; }
+.rb .far, .rb .far .knee, .rb .far .ankle { animation-delay: -0.23s; }
+.rb .shoulder { animation: shoulder 0.46s ease-in-out infinite; }
+.rb .elbow { animation: elbow 0.46s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: rotate(4deg); } 30% { transform: translateY(3px) rotate(5deg); } 80% { transform: translateY(-4px) rotate(3deg); } }
+@keyframes hip { 0%, 100% { transform: rotate(-34deg); } 15% { transform: rotate(-6deg); } 30% { transform: rotate(28deg); } 45% { transform: rotate(30deg); } 60% { transform: rotate(-12deg); } 75% { transform: rotate(-62deg); } 88% { transform: rotate(-66deg); } }
+@keyframes knee { 0%, 100% { transform: rotate(22deg); } 15% { transform: rotate(26deg); } 30% { transform: rotate(16deg); } 45% { transform: rotate(68deg); } 60% { transform: rotate(112deg); } 75% { transform: rotate(104deg); } 88% { transform: rotate(56deg); } }
+@keyframes ankle { 0%, 100% { transform: rotate(-4deg); } 15% { transform: rotate(-16deg); } 30% { transform: rotate(26deg); } 60% { transform: rotate(24deg); } 88% { transform: rotate(-8deg); } }
+@keyframes shoulder { 0%, 100% { transform: rotate(52deg); } 50% { transform: rotate(-36deg); } }
+@keyframes elbow { 0%, 100% { transform: rotate(-78deg); } 50% { transform: rotate(-112deg); } }
+/* the ball in the air: its middle is at the bottom left corner of the box, moved from there */
+.fly { position: absolute; left: 0; top: 100%; width: 0; height: 0; }
+.fb { position: absolute; width: 32cqh; height: auto; left: -16cqh; top: -9.6cqh; }
+/* a touchdown pass: step, cock the arm, throw; then the spiral */
+.qb, .wr, .pk { --t: 1.7s; }
+.qb .bob { transform-origin: 50px 110px; animation: qb-body var(--t) ease-in-out both; }
+.qb .near.shoulder { animation: qb-arm var(--t) ease-in-out both; } .qb .near .elbow { animation: qb-elbow var(--t) ease-in-out both; }
+.qb .far.shoulder { animation: qb-off-arm var(--t) ease-in-out both; } .qb .far .elbow { animation: qb-off-elbow var(--t) ease-in-out both; }
+.qb .near.hip { animation: qb-back-leg var(--t) ease-in-out both; } .qb .near .knee { animation: qb-back-knee var(--t) ease-in-out both; }
+.qb .far.hip { animation: qb-front-leg var(--t) ease-in-out both; } .qb .far .knee { animation: qb-front-knee var(--t) ease-in-out both; }
+.qb .held { animation: held-until 1.7s step-end both; }
+@keyframes held-until { 0% { opacity: 1; } 45%, 100% { opacity: 0; } }
+@keyframes qb-body { 0% { transform: translateX(0); } 30%, 34% { transform: translateX(-5px) rotate(-7deg); } 45% { transform: translateX(6px) rotate(4deg); } 60%, 100% { transform: translateX(9px) rotate(10deg); } }
+@keyframes qb-arm { 0% { transform: rotate(20deg); } 30%, 34% { transform: rotate(108deg); } 45% { transform: rotate(208deg); } 58% { transform: rotate(318deg); } 100% { transform: rotate(326deg); } }
+@keyframes qb-elbow { 0% { transform: rotate(-105deg); } 30%, 34% { transform: rotate(82deg); } 45% { transform: rotate(14deg); } 58%, 100% { transform: rotate(-14deg); } }
+@keyframes qb-off-arm { 0% { transform: rotate(-12deg); } 30%, 34% { transform: rotate(-82deg); } 48%, 100% { transform: rotate(18deg); } }
+@keyframes qb-off-elbow { 0% { transform: rotate(-92deg); } 30%, 34% { transform: rotate(-14deg); } 48%, 100% { transform: rotate(-96deg); } }
+@keyframes qb-back-leg { 0% { transform: rotate(6deg); } 30%, 34% { transform: rotate(14deg); } 45% { transform: rotate(20deg); } 60%, 100% { transform: rotate(24deg); } }
+@keyframes qb-back-knee { 0% { transform: rotate(12deg); } 30%, 34% { transform: rotate(16deg); } 60%, 100% { transform: rotate(38deg); } }
+@keyframes qb-front-leg { 0% { transform: rotate(-14deg); } 22% { transform: rotate(-52deg); } 38%, 100% { transform: rotate(-32deg); } }
+@keyframes qb-front-knee { 0% { transform: rotate(14deg); } 22% { transform: rotate(62deg); } 38%, 100% { transform: rotate(14deg); } }
+.passTD .fly { animation: throw 1.7s linear both; }
+.passTD .fb .chalk, .recTD .fb .chalk { animation: spiral 0.16s linear infinite alternate; }
+@keyframes spiral { from { transform: scaleY(1); } to { transform: scaleY(-1); } }
+@keyframes throw {
+  0%, 44.9% { opacity: 0; transform: translate(85cqh, -118cqh) rotate(-24deg); } 45% { opacity: 1; transform: translate(85cqh, -118cqh) rotate(-24deg); }
+  68% { opacity: 1; transform: translate(calc(50cqw + 50cqh), -126cqh) rotate(2deg); } 92%, 100% { opacity: 1; transform: translate(calc(100cqw + 24cqh), -84cqh) rotate(26deg); }
+}
+/* a touchdown catch: the receiver, at the right and facing the ball, goes up for it and brings it down */
+.recTD .actor { left: auto; right: 0; transform: scaleX(-1); }
+.wr .bob { transform-origin: 50px 110px; animation: wr-body var(--t) ease-in-out both; }
+.wr .shoulder { animation: wr-arm var(--t) ease-in-out both; } .wr .elbow { animation: wr-elbow var(--t) ease-in-out both; }
+.wr .hip { animation: wr-hip var(--t) ease-in-out both; } .wr .knee { animation: wr-knee var(--t) ease-in-out both; }
+.wr .far.hip { animation-name: wr-hip-2; } .wr .far .knee { animation-name: wr-knee-2; } .wr .ankle { animation: wr-ankle var(--t) ease-in-out both; }
+.wr .held { animation: held-from 1.7s step-end both; }
+@keyframes held-from { 0% { opacity: 0; } 52%, 100% { opacity: 1; } }
+@keyframes wr-body { 0% { transform: translateY(2px); } 22% { transform: translateY(13px) rotate(6deg); } 50%, 54% { transform: translateY(-20px) rotate(-5deg); } 72% { transform: translateY(8px) rotate(5deg); } 84%, 100% { transform: translateY(1px); } }
+@keyframes wr-arm { 0% { transform: rotate(-20deg); } 22% { transform: rotate(38deg); } 44%, 54% { transform: rotate(-142deg); } 72%, 100% { transform: rotate(10deg); } }
+@keyframes wr-elbow { 0% { transform: rotate(-70deg); } 22% { transform: rotate(-40deg); } 44%, 54% { transform: rotate(-16deg); } 72%, 100% { transform: rotate(-104deg); } }
+@keyframes wr-hip { 0% { transform: rotate(8deg); } 22% { transform: rotate(-36deg); } 36% { transform: rotate(10deg); } 52% { transform: rotate(24deg); } 72% { transform: rotate(-22deg); } 84%, 100% { transform: rotate(10deg); } }
+@keyframes wr-knee { 0% { transform: rotate(10deg); } 22% { transform: rotate(66deg); } 36% { transform: rotate(8deg); } 52% { transform: rotate(58deg); } 72% { transform: rotate(48deg); } 84%, 100% { transform: rotate(8deg); } }
+@keyframes wr-hip-2 { 0% { transform: rotate(-12deg); } 22% { transform: rotate(-50deg); } 36% { transform: rotate(-20deg); } 52% { transform: rotate(-56deg); } 72% { transform: rotate(-40deg); } 84%, 100% { transform: rotate(-14deg); } }
+@keyframes wr-knee-2 { 0% { transform: rotate(10deg); } 22% { transform: rotate(74deg); } 36% { transform: rotate(30deg); } 52% { transform: rotate(78deg); } 72% { transform: rotate(56deg); } 84%, 100% { transform: rotate(12deg); } }
+@keyframes wr-ankle { 0%, 22% { transform: rotate(-16deg); } 36%, 54% { transform: rotate(28deg); } 72%, 100% { transform: rotate(-8deg); } }
+.recTD .fly { animation: catch 1.7s linear both; }
+@keyframes catch {
+  0% { opacity: 1; transform: translate(-24cqh, -84cqh) rotate(-26deg); } 26% { transform: translate(calc(50cqw - 38cqh), -136cqh) rotate(-8deg); }
+  51.9% { opacity: 1; transform: translate(calc(100cqw - 53cqh), -142cqh) rotate(14deg); } 52%, 100% { opacity: 0; transform: translate(calc(100cqw - 53cqh), -142cqh); }
+}
+/* two points: the running back leaps over the goal line */
+.twoPt .actor { animation: leap 1.6s linear both; }
+@keyframes leap {
+  0% { transform: translate(-70%, 0); } 34% { transform: translate(calc(40cqw - 60%), 0); } 56% { transform: translate(calc(64cqw - 60%), -44cqh) rotate(10deg); }
+  78% { transform: translate(calc(86cqw - 60%), 0) rotate(4deg); } 100% { transform: translate(calc(100cqw - 60%), 0); }
+}
+.pylon { position: absolute; left: 62cqw; bottom: -6cqh; width: 7px; height: 40cqh; border-radius: 2px; background: linear-gradient(#ff7a1a 70%, #fff 70% 82%, #ff7a1a 82%); border: 1px solid #101a2b; }
+/* kicks: plant, swing through, and the ball turns end over end between the posts; the extra point from closer in */
+.posts { position: absolute; right: 5%; bottom: 36cqh; width: 26px; height: 84cqh; border: 3px solid #e0a100; border-top: 0; }
+.posts::after { content: ""; position: absolute; left: 50%; top: 100%; width: 3px; height: 42cqh; margin-left: -1.5px; background: #e0a100; }
+.pk .bob { transform-origin: 50px 110px; animation: pk-body var(--t) ease-in-out both; }
+.pk .near.hip { animation: pk-leg var(--t) ease-in-out both; } .pk .near .knee { animation: pk-knee var(--t) ease-in-out both; } .pk .near .ankle { animation: pk-ankle var(--t) ease-in-out both; }
+.pk .far.hip { animation: pk-plant var(--t) ease-in-out both; } .pk .far .knee { animation: pk-plant-knee var(--t) ease-in-out both; }
+.pk .near.shoulder { animation: pk-arm var(--t) ease-in-out both; } .pk .far.shoulder { animation: pk-arm-2 var(--t) ease-in-out both; }
+.pk .elbow { transform: rotate(-24deg); }
+@keyframes pk-body { 0% { transform: translateX(-16px) rotate(4deg); } 26% { transform: translateX(0) rotate(6deg); } 36% { transform: translateX(3px) rotate(-3deg); } 50% { transform: translate(5px, -7px) rotate(-11deg); } 78%, 100% { transform: translate(7px, 0) rotate(0); } }
+@keyframes pk-leg { 0% { transform: rotate(-18deg); } 24% { transform: rotate(52deg); } 36% { transform: rotate(-26deg); } 48%, 54% { transform: rotate(-98deg); } 78%, 100% { transform: rotate(-10deg); } }
+@keyframes pk-knee { 0% { transform: rotate(16deg); } 24% { transform: rotate(92deg); } 36% { transform: rotate(16deg); } 48%, 54% { transform: rotate(4deg); } 78%, 100% { transform: rotate(10deg); } }
+@keyframes pk-ankle { 0% { transform: rotate(0); } 24%, 54% { transform: rotate(34deg); } 78%, 100% { transform: rotate(0); } }
+@keyframes pk-plant { 0% { transform: rotate(16deg); } 24% { transform: rotate(-20deg); } 36% { transform: rotate(2deg); } 50% { transform: rotate(12deg); } 78%, 100% { transform: rotate(10deg); } }
+@keyframes pk-plant-knee { 0% { transform: rotate(30deg); } 24% { transform: rotate(18deg); } 36%, 100% { transform: rotate(8deg); } }
+@keyframes pk-arm { 0% { transform: rotate(20deg); } 24% { transform: rotate(-60deg); } 48%, 54% { transform: rotate(70deg); } 78%, 100% { transform: rotate(6deg); } }
+@keyframes pk-arm-2 { 0% { transform: rotate(-20deg); } 24% { transform: rotate(-96deg); } 48%, 54% { transform: rotate(-70deg); } 78%, 100% { transform: rotate(-10deg); } }
+.fg .fly { animation: kick 1.7s linear both; }
+.xp .fly { animation: kick-short 1.7s linear both; }
+.xp .actor { left: 8cqw; }
+@keyframes kick {
+  0%, 36% { transform: translate(88cqh, -4cqh) rotate(-82deg); } 58% { transform: translate(calc(50cqw + 30cqh), -96cqh) rotate(-420deg) scale(0.86); }
+  80%, 100% { transform: translate(calc(95cqw - 13px), -88cqh) rotate(-760deg) scale(0.55); }
+}
+@keyframes kick-short {
+  0%, 36% { transform: translate(calc(8cqw + 88cqh), -4cqh) rotate(-82deg); }
+  66%, 100% { transform: translate(calc(95cqw - 13px), -88cqh) rotate(-480deg) scale(0.6); }
+}
+/* a live game: the ticker's dot breathes, and a playing player's orange edge glows */
+@keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 55%, transparent); } 50% { box-shadow: 0 0 0 5px transparent; } }
+.quip-dot { animation: breathe 1.6s ease-in-out infinite; }
+@keyframes edge { 0%, 100% { box-shadow: inset 3px 0 0 var(--live); } 50% { box-shadow: inset 5px 0 0 var(--live); } }
+td.cell.live button.pcell { animation: edge 1.8s ease-in-out infinite; }
+/* a pot with a winner: a trophy */
+.pot.won::before { content: "🏆"; margin-right: 6px; display: inline-block; animation: pop 0.6s 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+/* the standings: a crown for the leader */
+.crown { margin-left: 6px; display: inline-block; animation: pop 0.6s 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+/* taps press in */
+button, select { transition: transform 0.08s ease, background-color 0.15s ease; }
+button:active:not(:disabled) { transform: scale(0.96); }
+button.pcell:active { transform: none; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  header, body:not(.empty) main > section, td.cell .pts.pop, .quip-dot, td.cell.live button.pcell,
+  .pot.won::before, .crown { animation: none !important; }
+  .play { display: none; }
+  button, select, td.cell { transition: none; }
+  button:active:not(:disabled) { transform: none; }
+}
 </style>
 </head>
 <body class="empty">
@@ -305,6 +615,15 @@ body.empty section, body.empty #week, body.noweek section.week, body.nosettlemen
     <button id="rules-open" type="button">Rules</button>
     <span id="updated"></span>
   </header>
+  <!-- jumps down the page; the pool's link shows only in its week (js/app.js) -->
+  <nav id="sections" aria-label="Tables on this page">
+    <button type="button" id="nav-pool" data-to="thanksgiving-section" hidden>Pool</button>
+    <button type="button" data-to="team-section">Team</button>
+    <button type="button" data-to="lightning-section">Lightning</button>
+    <button type="button" data-to="settlement-section">Settlement</button>
+    <button type="button" data-to="standings-section">Standings</button>
+    <button type="button" id="nav-odds" data-to="odds" hidden>Odds</button>
+  </nav>
   <div id="quip" hidden>
     <span class="quip-body" id="quip-body">
       <span class="quip-dot" id="quip-dot" hidden><span class="sr">Live: </span></span>
@@ -313,18 +632,18 @@ body.empty section, body.empty #week, body.noweek section.week, body.nosettlemen
     <button type="button" id="quip-share" class="share-icon" aria-label="Share this line" title="Share"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
   </div>
   <div id="banner" role="status" hidden></div>
-  <p id="status">Loading&hellip;</p>
+  <div id="status"><h2>Loading&hellip;</h2></div>
 
-  <!-- Thanksgiving week only: the Thanksgiving Day pool goes first -->
+  <!-- Thanksgiving and Christmas weeks only: the holiday pool goes first (its name set by js/app.js) -->
   <section class="week" id="thanksgiving-section" hidden>
-    <h2>Thanksgiving Day pool</h2>
+    <h2 id="thanksgiving-title">Thanksgiving Day pool</h2>
     <div id="thanksgiving"></div>
   </section>
-  <section class="week">
+  <section class="week" id="team-section">
     <h2>Team table</h2>
     <div id="team"></div>
   </section>
-  <section class="week">
+  <section class="week" id="lightning-section">
     <h2>Lightning table</h2>
     <div id="lightning"></div>
   </section>
@@ -334,11 +653,11 @@ body.empty section, body.empty #week, body.noweek section.week, body.nosettlemen
     <button type="button" id="share-week" class="share-btn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share this week</span></button>
   </section>
   <section id="owner-page" hidden aria-live="polite"></section>
-  <section>
+  <section id="standings-section">
     <div class="standings-head"><h2>Accumulated standings</h2><span class="standings-links"><button type="button" id="ai-open" class="linklike">vs the AI</button><button type="button" id="season-open" class="linklike">Season chart</button></span></div>
     <div id="standings"></div>
-    <div id="odds"></div>
   </section>
+  <section id="odds" hidden></section>
   <footer>
     <p>Stats from ESPN. Live scores refresh on their own while games are on. Tap a player for their stats.</p>
     <p class="version"><span id="version"></span><button type="button" id="whatsnew-open" class="linklike"><span aria-hidden="true">· </span>What's new<span id="whatsnew-dot" class="new-dot" hidden><span class="sr"> (new)</span></span></button></p>

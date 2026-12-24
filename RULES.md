@@ -25,7 +25,7 @@ the **Team table** and the **Lightning table**. The site shows them live and kee
 ## 3. Team table (QB / RB / RB / WR / WR)
 - Each owner puts in $20 ($140 pot). The highest five-player total takes the pot; a tie splits it.
 - Owners may pick the same players, but **no player can be on all seven Team tables**: if everyone picks
-  the same player, everyone replaces that pick. (This doesn't apply to the Thanksgiving Day pool; see 6.)
+  the same player, everyone replaces that pick. (This doesn't apply to the Thanksgiving Day or Christmas Day pool; see 6.)
 
 ## 4. Lightning table: a draft, $2 per point
 - **The draft:** owners have a pick order for the week. There are seven rounds. In round 1 the first
@@ -48,16 +48,16 @@ the **Team table** and the **Lightning table**. The site shows them live and kee
 - **Last place buys the group lunch** at a high-end restaurant after the season.
 - **Playoffs:** run after Week 18 and are separate from the money. Rules to be added closer to the time.
 
-## 6. Thanksgiving week: two pools
+## 6. Thanksgiving and Christmas weeks: two pools
 Thanksgiving week has the usual **main pool** (Team table and Lightning table, all the usual rules) plus a
-**Thanksgiving Day pool**. Both count toward the regular season.
-- **Who can be picked:** only players in games on Thanksgiving Day (Thursday). Players picked for it can
-  also be picked in the main pool.
-- **Lock:** the Thanksgiving Day pool locks with everything else, at the week's first kickoff (rule 1),
-  even when that is a Wednesday game.
+**Thanksgiving Day pool**. Christmas week (from 2026, Week 16) is the same, with a **Christmas Day pool**:
+the same rules, with Christmas Day in place of Thanksgiving Day. Both pools count toward the regular season.
+- **Who can be picked:** only players in games on the day itself (Thanksgiving Day, or Christmas Day,
+  December 25). Players picked for it can also be picked in the main pool.
+- **Lock:** the pool locks with everything else, at the week's first kickoff (rule 1), even when that is
+  a game the day before.
 - **Lineup:** 1 QB, 2 RB, 2 WR/TE, and a kicker. **The five players (QB, RBs, WRs) must each be from a
-  different NFL team.** The kicker can be from any team playing on Thanksgiving Day, including one of
-  theirs.
+  different NFL team.** The kicker can be from any team playing that day, including one of theirs.
 - **Unanimous picks are allowed:** the same player can be in all seven lineups (rule 3 doesn't apply here).
 - **Money:** each owner puts in $20 ($140 pot). The highest five-player total (QB, RBs, WRs; scored as in
   rule 2) takes the pot.
@@ -93,14 +93,15 @@ Data: ESPN public API (scoreboard + game summary box scores). 2-pt conversions a
 5. **Publish:** commit and `git push`. The site shows the week and updates on its own while games are on.
 6. To see the tables in the terminal at any time: `npm run score -- <season> <week>`.
 
-**Thanksgiving week (rule 6):** the draft gets a third table next to the other two:
+**Thanksgiving and Christmas weeks (rule 6):** the draft gets a third table next to the other two:
 `"thanksgiving_table": {"columns": ["QB", "RB", "RB", "WR", "WR", "K"], "rosters": {"Art": [...], ...}}`
-(the shape is in `test/thanksgiving.test.js`). The kicker column must be named exactly `"K"`, once: that is
+(the shape is in `test/thanksgiving.test.js`), or for Christmas week the same table as `"christmas_table"`
+(`test/christmas.test.js`). A week has only one of them. The kicker column must be named exactly `"K"`, once: that is
 how `resolve` knows to look up a kicker there and how the scoring knows the tiebreak. No `pick_order`.
 `resolve` and `npm run score -- <season> <week>` warn if a lineup's five players repeat an NFL team (the kicker doesn't count) or
-names someone not playing on Thanksgiving Day. The pool is never checked against rule 3 (unanimous picks are
+names someone not playing on the day (Thanksgiving Day, or December 25). The pool is never checked against rule 3 (unanimous picks are
 allowed there); the main Team table keeps rule 3 that week too. `team_table.shared_ok: true` switches the
-rule 3 check off for a week: only for an exception the league agrees, never for Thanksgiving.
+rule 3 check off for a week: only for an exception the league agrees, never for a holiday pool.
 
 **Ticker commentary:** the jokes between the scores. Three kinds: lines the site writes from the live
 scores (js/banter.js), lines it works out from the recorded weeks (js/season-banter.js: last place, the

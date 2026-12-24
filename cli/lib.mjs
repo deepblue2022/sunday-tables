@@ -1,11 +1,11 @@
 // Pure helpers for the CLI: name resolution, recording, and plain-text output.
 import { fmtMoney, STATE_TAG, showsDash } from "../js/render.js";
-import { validateWeekFile, isPickOrder, THANKSGIVING, rostered, tablePlayers } from "../js/scoring.js";
+import { validateWeekFile, isPickOrder, dayPool, rostered, tablePlayers } from "../js/scoring.js";
 
 const TABLES = ["team_table", "lightning_table"];
-const tablesOf = (weekFile) => (weekFile?.[THANKSGIVING] ? [...TABLES, THANKSGIVING] : TABLES);
+const tablesOf = (weekFile) => (dayPool(weekFile) ? [...TABLES, dayPool(weekFile).key] : TABLES);
 const OFFENCE = ["QB", "RB", "WR", "TE", "FB"];
-const KICKERS = ["K", "PK"]; // only for a "K" column (the Thanksgiving Day pool's tiebreak kicker)
+const KICKERS = ["K", "PK"]; // only for a "K" column (a holiday pool's tiebreak kicker)
 const SUFFIXES = ["Jr.", "Sr.", "II", "III", "IV"];
 // (rostered: every player the week needs stats for, the AI mock picks included, from js/scoring.js)
 const unique = (players) => [...new Map(players.map((p) => [p.id, p])).values()];
@@ -103,7 +103,7 @@ export function applyPlayedTeams(weekFile, played) {
       ...weekFile,
       team_table: table(weekFile.team_table),
       lightning_table: table(weekFile.lightning_table),
-      ...(weekFile[THANKSGIVING] ? { [THANKSGIVING]: table(weekFile[THANKSGIVING]) } : {}),
+      ...(dayPool(weekFile) ? { [dayPool(weekFile).key]: table(dayPool(weekFile).table) } : {}),
     },
     changes,
   };
@@ -197,7 +197,7 @@ export function formatWeek(result, standings, league, pickOrder = null) {
 
   const tg = result.thanksgiving;
   if (tg) {
-    lines.push("", `== Thanksgiving Day pool${flag(tg.provisional)} ==`);
+    lines.push("", `== ${tg.name}${flag(tg.provisional)} ==`);
     for (const o of owners) {
       const row = tg.rows[o.key];
       lines.push(`${pad(o.display, 8)}${row.players.map((c) => pad(cellText(c), 20)).join("")}TOTAL ${row.total} (K ${row.tiebreak})`);
@@ -210,7 +210,7 @@ export function formatWeek(result, standings, league, pickOrder = null) {
   lines.push("", `== Settlement${flag(!result.final)} ==`, header);
   const part = (k) => Object.fromEntries(owners.map((o) => [o.key, result.settlement[o.key][k]]));
   lines.push(moneyRow("Lightning", part("lightning")), moneyRow("Team pot", part("teamPot")));
-  if (tg) lines.push(moneyRow("Thanksgiving pot", part("thanksgiving")));
+  if (tg) lines.push(moneyRow(`${tg.holiday} pot`, part("thanksgiving")));
   lines.push(moneyRow("Week", part("total")));
 
   lines.push("", "== Standings ==", header, moneyRow(`Thru Wk ${standings.recordedThrough}`, standings.base));

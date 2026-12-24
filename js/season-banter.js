@@ -10,6 +10,12 @@
 import { scoreWeek, standings } from "./scoring.js";
 import { fmtMoney } from "./render.js";
 
+// "the Thanksgiving pot", "the Christmas pot", "the Thanksgiving and Christmas pots"
+const holidayPots = (wins) => {
+  const days = [...new Set(wins.map((w) => w.holiday))];
+  return days.length === 1 ? `the ${days[0]} pot` : `the ${days.slice(0, -1).join(", ")} and ${days.at(-1)} pots`;
+};
+
 const pick = (variants, seed) => variants[Math.abs(seed) % variants.length];
 const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7);
 const money = (cents) => fmtMoney(Math.abs(cents)).replace("+", "");
@@ -29,7 +35,7 @@ export function seasonStats(weekFiles, league, baseline) {
   const season = Math.max(...weekFiles.map((f) => f.season));
   const recorded = [...weekFiles].filter((f) => f.recorded && f.season === season).sort((a, b) => a.week - b.week);
   const per = Object.fromEntries(
-    owners.map((o) => [o, { weekly: [], teamCents: 0, lightCents: 0, pots: [], shared: 0, tgWins: [], solo: 0, zeros: 0, dnp: 0, best: [], worst: [], picks: {} }]),
+    owners.map((o) => [o, { weekly: [], teamCents: 0, lightCents: 0, pots: [], shared: 0, tgWins: [], dayWins: [], solo: 0, zeros: 0, dnp: 0, best: [], worst: [], picks: {} }]),
   );
   const teamTotals = []; // {week, owner, total}
   const columnTies = {}; // "A|B" -> count
@@ -49,7 +55,11 @@ export function seasonStats(weekFiles, league, baseline) {
         p.pots.push(f.week);
         if (r.team.winners.length > 1) p.shared++;
       }
-      if (r.thanksgiving?.winners.includes(o)) p.tgWins.push(f.week);
+      // the holiday pots won: dayWins has every one ({week, holiday}); tgWins just Thanksgiving's weeks
+      if (r.thanksgiving?.winners.includes(o)) {
+        p.dayWins.push({ week: f.week, holiday: r.thanksgiving.holiday });
+        if (r.thanksgiving.holiday === "Thanksgiving") p.tgWins.push(f.week);
+      }
       teamTotals.push({ week: f.week, owner: o, total: r.team.rows[o].total });
       const seen = new Set();
       for (const c of r.team.rows[o].players) {
@@ -222,7 +232,7 @@ export function seasonBanter({ weekFiles, league, baseline, banter = null }) {
     if (potsLosing.length) {
       const o = (givethOwner = potsLosing.sort((a, b) => per[b].pots.length - per[a].pots.length || per[a].lightCents - per[b].lightCents)[0]);
       const p = per[o];
-      const tg = p.tgWins.length ? ", plus the Thanksgiving pot," : "";
+      const tg = p.dayWins.length ? `, plus ${holidayPots(p.dayWins)},` : "";
       add(`s-giveth|${o}`, [
         `${name(o)} has ${p.pots.length} Team pots${p.shared ? ` (${p.shared === 1 ? "one" : p.shared} shared)` : ""}${tg} and is ${fmtMoney(totals[o])} for the season: the Lightning table has cost ${name(o)} ${money(p.lightCents)}. The Team table giveth; the Lightning table taketh.`,
       ]);
@@ -246,7 +256,7 @@ export function seasonBanter({ weekFiles, league, baseline, banter = null }) {
         add(`s-swing|${o}`, [`${name(o)} has been the week's biggest winner ${times(p.best.length)} and the week's biggest loser ${times(p.worst.length)}. ${name(o)} doesn't do quiet Sundays.`]);
       } else if (p.pots.length >= 3 && p.worst.length >= 3) {
         // the "giveth" line already counts this owner's pots: just the swing here
-        const tg = p.tgWins.length ? " and the Thanksgiving pot" : "";
+        const tg = p.dayWins.length ? ` and ${holidayPots(p.dayWins)}` : "";
         add(`s-multitudes|${o}`, [
           o === givethOwner
             ? `${name(o)}: Team pots in one hand, the week's biggest loser ${times(p.worst.length)} in the other. ${name(o)} contains multitudes.`

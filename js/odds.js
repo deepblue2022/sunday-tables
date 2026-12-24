@@ -86,7 +86,7 @@ export function renderOdds(odds, league) {
     .map((o) => `<tr><th scope="row"><a class="owner-link" href="#owner/${encodeURIComponent(o)}">${esc(name(o))}</a></th><td class="total">${fmtChance(odds.first[o])}</td><td class="total">${fmtChance(odds.last[o])}</td></tr>`)
     .join("");
   return (
-    `<div class="odds-head"><h3 class="odds-title">Odds of finishing</h3><button type="button" class="linklike" data-odds-info>How these odds work</button></div>` +
+    `<div class="odds-head"><h2>Odds of finishing</h2><button type="button" class="linklike" data-odds-info>How these odds work</button></div>` +
     `<div class="table-wrap"><table class="odds"><thead><tr><th>Owner</th><th>First</th><th>Last</th></tr></thead><tbody>${rows}</tbody></table></div>`
   );
 }

@@ -5,13 +5,14 @@ import { scoreItems, seasonFacts, tickerItems, hasLiveGame, itemTime, mixComment
 import { banterIfOn, tickerCommentary } from "./banter.js";
 import { seasonBanter } from "./season-banter.js";
 import { analyticsFacts } from "./analytics.js";
-import { pickOrder } from "./scoring.js";
+import { pickOrder, dayPool } from "./scoring.js";
 import { rulesHtml } from "./rules.js";
 import { cardShareText, weekShareText, shareText, siteLink } from "./share.js";
 import { latestVersion, hasUnseen, tickerNote, whatsNewHtml } from "./whatsnew.js";
 import { ownerProfile, renderOwner } from "./owner.js";
 import { finishOdds, renderOdds, oddsInfoHtml } from "./odds.js";
 import { aiBoard, renderAiBoard } from "./ai-board.js";
+import { playScores, shownPoints, markPots, decorateStandings } from "./fx.js";
 import { seasonSeries, renderSeasonChart, weekTooltip, seasonChartShell, scales, dims } from "./season-chart.js";
 
 // The fun facts (including the luck and close-call analytics) only change when the data files
@@ -139,6 +140,11 @@ function banner(messages, isError = false) {
   setHtml("banner", messages.map((m) => `<p>${esc(m)}</p>`).join(""));
 }
 
+// The week the player boxes were last drawn for: a score in that same week is acted out
+// (js/fx.js); switching weeks doesn't.
+let fxWeek = null;
+let fxLoadAt = 0; // when the scores drawn last were loaded
+const FX_STALE_MS = 10 * 60000; // a page left asleep longer than this just catches up, without acting it all out
 function render(dataProblem) {
   shownProblem = dataProblem;
   const { league } = state;
@@ -159,15 +165,27 @@ function render(dataProblem) {
   if (dataProblem) messages.unshift(`${dataProblem} — showing what was loaded earlier`);
   banner(messages);
 
-  $("status").textContent = week ? statusLine(week) : "No weeks published yet.";
+  // "Week 15 · final": the week as the page's headline, how it stands (or what is wrong) in small type under it
+  const [headline, ...rest] = !week
+    ? ["No weeks published yet."]
+    : week.problem ? [`Week ${week.week}`, `cannot be shown: ${week.problem}`] : statusLine(week).split(" · ");
+  const how = rest.join(" · ").replace(/^./, (c) => c.toUpperCase());
+  setHtml("status", `<h2>${esc(headline)}</h2>${how ? `<p>${esc(how)}</p>` : ""}`);
   const result = week?.result ?? week?.placeholder ?? null;
   const weekFile = week && state.weekFiles.find((f) => f.season === week.season && f.week === week.week);
+  const sameWeek = week && fxWeek === `${week.season}-${week.week}`;
+  const before = new Map(sameWeek ? playerBoxes().map((b) => [b.dataset.card, { was: cardCell(b.dataset.card)?.cell, from: shownPoints(b) }]) : []);
   shown = result ? { result, weekFile, loaded: Boolean(week.result) } : null;
   setHtml("team", result ? renderTeamTable(result, league, weekFile.team_table.columns, kickoff) : "");
-  // the Thanksgiving Day pool, only in the week that has one
-  const tgTable = weekFile?.thanksgiving_table;
-  $("thanksgiving-section").hidden = !(result && tgTable);
-  setHtml("thanksgiving", result && tgTable ? renderThanksgiving(result, league, tgTable.columns, kickoff) : "");
+  // the holiday pool (Thanksgiving Day or Christmas Day), only in the week that has one
+  const pool = dayPool(weekFile);
+  $("thanksgiving-section").hidden = !(result && pool);
+  $("nav-pool").hidden = !(result && pool);
+  $("nav-pool").textContent = pool?.short ?? "Pool";
+  if (pool) $("thanksgiving-title").textContent = pool.name;
+  // Christmas week: the festive look (index.html, body.xmas)
+  document.body.classList.toggle("xmas", pool?.holiday === "Christmas");
+  setHtml("thanksgiving", result && pool ? renderThanksgiving(result, league, pool.table.columns, kickoff) : "");
   setHtml("lightning", result ? renderLightning(result, league, kickoff, pickOrder(weekFile, league)) : "");
   // No settlement to show until some real scores have loaded.
   setHtml("settlement", week?.result ? renderSettlement(week.result, league, sorts.settlement) : "");
@@ -175,7 +193,24 @@ function render(dataProblem) {
     "standings",
     model.standings ? renderStandings(model.standings, league, sorts.standings, thruWeek) : `<p class="pot">Standings cannot be shown: ${esc(model.standingsProblem)}</p>`,
   );
-  setHtml("odds", renderOdds(seasonOdds(), league));
+  // no odds before enough weeks are recorded, or once the season is over: no link to them either
+  const odds = renderOdds(seasonOdds(), league);
+  setHtml("odds", odds);
+  $("odds").hidden = $("nav-odds").hidden = !odds;
+  // the flourishes (js/fx.js): never allowed to stop the page
+  try {
+    if (before.size && lastLoadAt - fxLoadAt < FX_STALE_MS) {
+      playScores(
+        playerBoxes().map((button) => ({ button, ...before.get(button.dataset.card), now: cardCell(button.dataset.card)?.cell })),
+      );
+    }
+    for (const id of ["team", "thanksgiving", "lightning"]) markPots($(id));
+    decorateStandings($("standings"), model.standings);
+  } catch {
+    // decoration only
+  }
+  fxLoadAt = lastLoadAt;
+  fxWeek = week ? `${week.season}-${week.week}` : null;
   document.body.classList.remove("empty");
   document.body.classList.toggle("noweek", !result);
   document.body.classList.toggle("nosettlement", !week?.result);
@@ -339,6 +374,8 @@ $("quip-text").addEventListener("click", () => {
 // ---------- Stats card ----------
 
 
+const playerBoxes = () => [...document.querySelectorAll("button[data-card]")];
+
 // The player cell and its label ("Kevin · QB3") for a box key from js/render.js, or null.
 function cardCell(key) {
   if (!shown) return null;
@@ -350,7 +387,8 @@ function cardCell(key) {
   }
   if (table === "g") {
     const cell = shown.result.thanksgiving?.rows[a]?.players[Number(b)];
-    return cell ? { cell, context: `${owner(a)} · Thanksgiving ${shown.weekFile.thanksgiving_table.columns[Number(b)]}` } : null;
+    const pool = dayPool(shown.weekFile);
+    return cell && pool ? { cell, context: `${owner(a)} · ${pool.holiday} ${pool.table.columns[Number(b)]}` } : null;
   }
   const col = shown.result.lightning.columns[Number(a)];
   const cell = col?.cells[b];
@@ -404,6 +442,16 @@ async function showRules() {
   $("rules-body").scrollTop = 0;
 }
 $("rules-open").addEventListener("click", showRules);
+$("sections").addEventListener("click", (e) => {
+  const to = e.target.closest("[data-to]")?.dataset.to;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!to) return;
+  $(to).scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  // the keyboard and a screen reader carry on from there
+  const heading = $(to).querySelector("h2");
+  heading?.setAttribute("tabindex", "-1");
+  heading?.focus({ preventScroll: true });
+});
 $("rules").addEventListener("click", (e) => {
   if (e.target === $("rules") || e.target.closest?.("[data-close]")) $("rules").close();
 });
@@ -651,7 +699,7 @@ $("share-week").addEventListener("click", () => share(weekShareText(shownWeek, s
 // Nothing can be shown at all (first load failed): say why and keep trying.
 function fatal(message) {
   banner([message], true);
-  $("status").textContent = "";
+  setHtml("status", "");
   document.body.classList.add("empty");
 }
 

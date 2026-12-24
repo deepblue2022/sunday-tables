@@ -104,6 +104,7 @@ export function ownerProfile({ owner, weekFiles, league, baseline, current = nul
     teamPots: p.pots,
     sharedPots: p.shared,
     thanksgiving: p.tgWins,
+    dayWins: p.dayWins,
     columnsWon,
     columnsPlayed,
     chose,
@@ -198,7 +199,7 @@ export function renderOwner(profile) {
     tile("Worst week", p.worstWeek ? money(p.worstWeek.cents) : "—", p.worstWeek ? `Week ${esc(p.worstWeek.week)}` : "") +
     tile("Team pots", String(p.teamPots.length), [weeksText(p.teamPots), p.sharedPots ? `${p.sharedPots} shared` : ""].filter(Boolean).join(" · ")) +
     tile("Lightning columns", `${p.columnsWon} of ${p.columnsPlayed}`, "won outright") +
-    (p.thanksgiving.length ? tile("Thanksgiving pot", "Won", weeksText(p.thanksgiving)) : "") +
+    [...new Set(p.dayWins.map((w) => w.holiday))].map((h) => tile(`${h} pot`, "Won", weeksText(p.dayWins.filter((w) => w.holiday === h).map((w) => w.week)))).join("") +
     tile("Rounds you chose", p.chose.rounds ? `${p.chose.won} of ${p.chose.rounds}` : "—", p.chose.rounds ? `won (◆${p.firstOrderWeek ? `, since Week ${esc(p.firstOrderWeek)}` : ""})` : "") +
     tile("Close calls", `${p.close.sideWon} won · ${p.close.sideLost} lost`, "Lightning, by 2 or less") +
     `</div>`;

@@ -32,7 +32,7 @@ export function weekShareText(week, league) {
   const final = Boolean(r.final);
   const money = [...owners].sort((a, b) => r.settlement[b].total - r.settlement[a].total).map((o) => `${name(o)} ${fmtMoney(r.settlement[o].total)}`);
   const lines = [`Week ${week.week}${final ? "" : " so far"}: ${money.join(", ")}.`];
-  // each pot speaks for itself: the Thanksgiving Day pool is settled days before the week is
+  // each pot speaks for itself: a holiday pool is settled days before the week is
   const pot = (label, p) => {
     if (!p?.started) return;
     const done = !p.provisional;
@@ -42,7 +42,7 @@ export function weekShareText(week, league) {
     const who = list(leaders.map(name));
     lines.push(done ? `${label}: ${who} ${leaders.length > 1 ? "split it" : "won it"} with ${p.rows[leaders[0]].total}.` : `${label}: ${who} ${leaders.length > 1 ? "lead" : "leads"} with ${top}.`);
   };
-  pot("Thanksgiving Day pool", r.thanksgiving);
+  pot(r.thanksgiving?.name ?? "Thanksgiving Day pool", r.thanksgiving);
   pot("Team table", r.team);
   // Lightning: who leads (or won) the most columns
   const leads = {};

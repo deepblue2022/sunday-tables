@@ -30,7 +30,7 @@ export function playerPoints(statLine, twoPt = 0) {
   return b.pass.yards + b.pass.td + b.rush.yards + b.rush.td + b.rec.yards + b.rec.td + b.twoPt;
 }
 
-// A kicker's tiebreak points (Thanksgiving Day pool, RULES.md rule 6): 1 per extra point made,
+// A kicker's tiebreak points (the holiday pools, RULES.md rule 6): 1 per extra point made,
 // 3 per field goal made, any distance; misses score nothing.
 export function kickPoints(statLine) {
   const s = statLine || {};
@@ -54,9 +54,24 @@ export function splitCents(totalCents, winners, ownerOrder) {
 }
 
 const TABLES = ["team_table", "lightning_table"];
-// The Thanksgiving Day pool (RULES.md rule 6) is a third table, present only that week.
+// The holiday pools (RULES.md rule 6): a third table, present only in the week of the holiday. The
+// Thanksgiving Day pool and the Christmas Day pool have the same rules; only the day differs. A week
+// has at most one. In a week's result and settlement the pool is always under "thanksgiving" (the
+// first holiday pool's name, kept so the recorded weeks and the code read the same); its `holiday`
+// says which day it is.
 export const THANKSGIVING = "thanksgiving_table";
-const tablesOf = (weekFile) => (weekFile?.[THANKSGIVING] ? [...TABLES, THANKSGIVING] : TABLES);
+export const CHRISTMAS = "christmas_table";
+export const DAY_POOLS = [
+  { key: THANKSGIVING, holiday: "Thanksgiving", day: "Thanksgiving Day", short: "Turkey", date: (season) => thanksgivingDate(season) },
+  { key: CHRISTMAS, holiday: "Christmas", day: "Christmas Day", short: "Xmas", date: (season) => `${season}-12-25` },
+];
+// The week's holiday pool: {key, holiday, day ("Christmas Day"), name ("Christmas Day pool"), short
+// (the settlement column: fits a phone), date ("YYYY-MM-DD", Eastern), table}, or null.
+export function dayPool(weekFile) {
+  const p = DAY_POOLS.find((d) => weekFile?.[d.key]);
+  return p ? { key: p.key, holiday: p.holiday, day: p.day, name: `${p.day} pool`, short: p.short, date: p.date(weekFile.season), table: weekFile[p.key] } : null;
+}
+const tablesOf = (weekFile) => (dayPool(weekFile) ? [...TABLES, dayPool(weekFile).key] : TABLES);
 const isText = (v) => typeof v === "string" && v !== "";
 const weekLabel = (weekFile) => `${weekFile?.season}-${weekFile?.week}`;
 
@@ -108,10 +123,12 @@ export function validateWeekFile(weekFile, league) {
       }
     }
   }
-  // The Thanksgiving Day pool's kicker column is named exactly "K" (the tiebreak), once.
-  const tgCols = weekFile?.[THANKSGIVING]?.columns;
-  if (Array.isArray(tgCols) && tgCols.filter((c) => c === "K").length !== 1) {
-    problems.push(`${THANKSGIVING} needs exactly one "K" column (the tiebreak kicker)`);
+  // A week has at most one holiday pool, and its kicker column is named exactly "K" (the tiebreak), once.
+  const pools = DAY_POOLS.filter((d) => weekFile?.[d.key]);
+  if (pools.length > 1) problems.push(`a week can have only one holiday pool (${pools.map((d) => d.key).join(", ")})`);
+  for (const d of pools) {
+    const cols = weekFile[d.key]?.columns;
+    if (Array.isArray(cols) && cols.filter((c) => c === "K").length !== 1) problems.push(`${d.key} needs exactly one "K" column (the tiebreak kicker)`);
   }
   // One athlete id must mean one player on one team wherever it appears.
   const seen = new Map();
@@ -210,10 +227,11 @@ export function scoreWeek(weekFile, playersById, league) {
     return { name, cells, winners: c.winners, started: c.started, provisional: c.provisional, money };
   });
 
-  // Thanksgiving Day pool (only that week): highest total of the non-kicker spots takes the pot;
+  // The holiday pool (only that week): highest total of the non-kicker spots takes the pot;
   // the kicker's points break a tie; still tied, the tied owners split it.
   let thanksgiving = null;
-  const tg = weekFile[THANKSGIVING];
+  const pool = dayPool(weekFile);
+  const tg = pool?.table;
   if (tg) {
     const kick = tg.columns.indexOf("K");
     const tgRows = {};
@@ -236,6 +254,9 @@ export function scoreWeek(weekFile, playersById, league) {
       for (const o of winners) money[o] += shares[o];
     }
     thanksgiving = {
+      holiday: pool.holiday,
+      name: pool.name,
+      short: pool.short,
       rows: tgRows,
       winners,
       tiedOnTotal: g.winners.length > 1, // the kicker tiebreak was needed
@@ -430,8 +451,8 @@ export function pickOrder(weekFile, league) {
 
 // Rule 3 (RULES.md): no player may be on every owner's Team table (if everyone picks the same
 // player, everyone re-picks). Returns the names of any player on all of them, for the CLI to warn
-// about. The Thanksgiving Day pool is never checked (unanimous picks are allowed there); the main
-// Team table keeps the rule every week, Thanksgiving week included. "team_table": {"shared_ok": true}
+// about. A holiday pool is never checked (unanimous picks are allowed there); the main
+// Team table keeps the rule every week, the holiday weeks included. "team_table": {"shared_ok": true}
 // switches the check off for a week, only if the league ever agrees an exception.
 export function onEveryTeamTable(weekFile, league) {
   const table = weekFile?.team_table;
@@ -455,28 +476,29 @@ export function thanksgivingDate(season) {
 // A kickoff's date in US Eastern time, as "YYYY-MM-DD".
 const easternDate = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 
-// Rule 6 checks on the Thanksgiving Day pool, as sentences for the CLI to warn about:
+// Rule 6 checks on the holiday pool, as sentences for the CLI to warn about:
 // the five players in a lineup from different NFL teams (the kicker may share one), and, given the week's
-// scoreboard, every pick from a team playing on Thanksgiving Day.
+// scoreboard, every pick from a team playing on the holiday.
 export function thanksgivingProblems(weekFile, league, scoreboard = null) {
-  const tg = weekFile?.[THANKSGIVING];
-  if (!tg) return [];
+  const pool = dayPool(weekFile);
+  if (!pool) return [];
+  const tg = pool.table;
   const out = [];
-  const day = thanksgivingDate(weekFile.season);
+  const day = pool.date;
   const playing = scoreboard ? new Set(scoreboard.games.filter((g) => g.kickoff && easternDate(g.kickoff) === day).flatMap((g) => g.teams)) : null;
   for (const o of league.owners) {
     const lineup = tg.rosters[o.key] ?? [];
-    // the five players must be from different teams; the kicker can be from any Thanksgiving Day team
+    // the five players must be from different teams; the kicker can be from any team playing that day
     const kick = tg.columns.indexOf("K");
     const five = lineup.filter((_, i) => i !== kick);
     const teams = five.map((p) => p?.team);
     const repeated = [...new Set(teams.filter((t, i) => t && teams.indexOf(t) !== i))];
     for (const t of repeated) {
       const who = five.filter((p) => p?.team === t).map((p) => p.name).join(", ");
-      out.push(`Thanksgiving Day pool: ${o.display} has more than one pick from ${t} (${who})`);
+      out.push(`${pool.name}: ${o.display} has more than one pick from ${t} (${who})`);
     }
     if (playing) {
-      for (const p of lineup) if (p?.team && !playing.has(p.team)) out.push(`Thanksgiving Day pool: ${o.display}'s ${p.name} (${p.team}) isn't playing on Thanksgiving Day`);
+      for (const p of lineup) if (p?.team && !playing.has(p.team)) out.push(`${pool.name}: ${o.display}'s ${p.name} (${p.team}) isn't playing on ${pool.day}`);
     }
   }
   return out;
