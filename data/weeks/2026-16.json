@@ -1,0 +1,993 @@
+{
+ "season": 2026,
+ "week": 16,
+ "team_table": {
+  "columns": [
+   "QB",
+   "RB",
+   "RB",
+   "WR",
+   "WR"
+  ],
+  "rosters": {
+   "Art": [
+    {
+     "name": "Josh Allen",
+     "id": "3918298",
+     "team": "BUF"
+    },
+    {
+     "name": "James Cook III",
+     "id": "4379399",
+     "team": "BUF"
+    },
+    {
+     "name": "Chuba Hubbard",
+     "id": "4241416",
+     "team": "CAR"
+    },
+    {
+     "name": "Jaxon Smith-Njigba",
+     "id": "4430878",
+     "team": "SEA"
+    },
+    {
+     "name": "Ja'Marr Chase",
+     "id": "4362628",
+     "team": "CIN"
+    }
+   ],
+   "Mxue": [
+    {
+     "name": "Josh Allen",
+     "id": "3918298",
+     "team": "BUF"
+    },
+    {
+     "name": "Kenneth Walker III",
+     "id": "4567048",
+     "team": "KC"
+    },
+    {
+     "name": "Chuba Hubbard",
+     "id": "4241416",
+     "team": "CAR"
+    },
+    {
+     "name": "Jaxon Smith-Njigba",
+     "id": "4430878",
+     "team": "SEA"
+    },
+    {
+     "name": "CeeDee Lamb",
+     "id": "4241389",
+     "team": "DAL"
+    }
+   ],
+   "Vince": [
+    {
+     "name": "Josh Allen",
+     "id": "3918298",
+     "team": "BUF"
+    },
+    {
+     "name": "Christian McCaffrey",
+     "id": "3117251",
+     "team": "SF"
+    },
+    {
+     "name": "Tony Pollard",
+     "id": "3916148",
+     "team": "TEN"
+    },
+    {
+     "name": "Jaxon Smith-Njigba",
+     "id": "4430878",
+     "team": "SEA"
+    },
+    {
+     "name": "Justin Jefferson",
+     "id": "4262921",
+     "team": "MIN"
+    }
+   ],
+   "Kevin": [
+    {
+     "name": "Joe Burrow",
+     "id": "3915511",
+     "team": "CIN"
+    },
+    {
+     "name": "Bijan Robinson",
+     "id": "4430807",
+     "team": "ATL"
+    },
+    {
+     "name": "Christian McCaffrey",
+     "id": "3117251",
+     "team": "SF"
+    },
+    {
+     "name": "Jaxon Smith-Njigba",
+     "id": "4430878",
+     "team": "SEA"
+    },
+    {
+     "name": "Ja'Marr Chase",
+     "id": "4362628",
+     "team": "CIN"
+    }
+   ],
+   "Galli": [
+    {
+     "name": "Josh Allen",
+     "id": "3918298",
+     "team": "BUF"
+    },
+    {
+     "name": "Tony Pollard",
+     "id": "3916148",
+     "team": "TEN"
+    },
+    {
+     "name": "Chuba Hubbard",
+     "id": "4241416",
+     "team": "CAR"
+    },
+    {
+     "name": "Jaxon Smith-Njigba",
+     "id": "4430878",
+     "team": "SEA"
+    },
+    {
+     "name": "Ja'Marr Chase",
+     "id": "4362628",
+     "team": "CIN"
+    }
+   ],
+   "JD": [
+    {
+     "name": "Joe Burrow",
+     "id": "3915511",
+     "team": "CIN"
+    },
+    {
+     "name": "Kenneth Walker III",
+     "id": "4567048",
+     "team": "KC"
+    },
+    {
+     "name": "Tony Pollard",
+     "id": "3916148",
+     "team": "TEN"
+    },
+    {
+     "name": "CeeDee Lamb",
+     "id": "4241389",
+     "team": "DAL"
+    },
+    {
+     "name": "Ja'Marr Chase",
+     "id": "4362628",
+     "team": "CIN"
+    }
+   ],
+   "JohnO": [
+    {
+     "name": "Joe Burrow",
+     "id": "3915511",
+     "team": "CIN"
+    },
+    {
+     "name": "Kenneth Walker III",
+     "id": "4567048",
+     "team": "KC"
+    },
+    {
+     "name": "Chuba Hubbard",
+     "id": "4241416",
+     "team": "CAR"
+    },
+    {
+     "name": "Justin Jefferson",
+     "id": "4262921",
+     "team": "MIN"
+    },
+    {
+     "name": "Brock Bowers",
+     "id": "4432665",
+     "team": "LV"
+    }
+   ]
+  },
+  "replaced": [
+   {
+    "name": "Jahmyr Gibbs",
+    "id": "4429795",
+    "team": "DET"
+   }
+  ]
+ },
+ "lightning_table": {
+  "columns": [
+   "QB2",
+   "QB3",
+   "QB4",
+   "RB2",
+   "WR2",
+   "QB5",
+   "RB3"
+  ],
+  "pick_order": [
+   "Kevin",
+   "Mxue",
+   "Vince",
+   "JD",
+   "Galli",
+   "JohnO",
+   "Art"
+  ],
+  "rosters": {
+   "Kevin": [
+    {
+     "name": "Caleb Williams",
+     "id": "4431611",
+     "team": "CHI"
+    },
+    {
+     "name": "Jayden Daniels",
+     "id": "4426348",
+     "team": "WSH"
+    },
+    {
+     "name": "Sam Darnold",
+     "id": "3912547",
+     "team": "SEA"
+    },
+    {
+     "name": "Javonte Williams",
+     "id": "4361579",
+     "team": "DAL"
+    },
+    {
+     "name": "Malik Nabers",
+     "id": "4595348",
+     "team": "NYG"
+    },
+    {
+     "name": "Matthew Stafford",
+     "id": "12483",
+     "team": "LAR"
+    },
+    {
+     "name": "Derrick Henry",
+     "id": "3043078",
+     "team": "BAL"
+    }
+   ],
+   "Mxue": [
+    {
+     "name": "Brock Purdy",
+     "id": "4361741",
+     "team": "SF"
+    },
+    {
+     "name": "Jordan Love",
+     "id": "4036378",
+     "team": "GB"
+    },
+    {
+     "name": "J.J. McCarthy",
+     "id": "4433970",
+     "team": "NYG"
+    },
+    {
+     "name": "Sean Tucker",
+     "id": "4430871",
+     "team": "TB"
+    },
+    {
+     "name": "Zay Flowers",
+     "id": "4429615",
+     "team": "BAL"
+    },
+    {
+     "name": "Jacoby Brissett",
+     "id": "2578570",
+     "team": "BAL"
+    },
+    {
+     "name": "Jonah Coleman",
+     "id": "4702555",
+     "team": "DEN"
+    }
+   ],
+   "Vince": [
+    {
+     "name": "Dak Prescott",
+     "id": "2577417",
+     "team": "DAL"
+    },
+    {
+     "name": "Bryce Young",
+     "id": "4685720",
+     "team": "CAR"
+    },
+    {
+     "name": "Patrick Mahomes",
+     "id": "3139477",
+     "team": "KC"
+    },
+    {
+     "name": "D'Andre Swift",
+     "id": "4259545",
+     "team": "CHI"
+    },
+    {
+     "name": "Christian Watson",
+     "id": "4248528",
+     "team": "GB"
+    },
+    {
+     "name": "Malik Willis",
+     "id": "4242512",
+     "team": "MIA"
+    },
+    {
+     "name": "Rhamondre Stevenson",
+     "id": "4569173",
+     "team": "NE"
+    }
+   ],
+   "JD": [
+    {
+     "name": "Fernando Mendoza",
+     "id": "4837248",
+     "team": "LV"
+    },
+    {
+     "name": "C.J. Stroud",
+     "id": "4432577",
+     "team": "HOU"
+    },
+    {
+     "name": "Spencer Rattler",
+     "id": "4426339",
+     "team": "NO"
+    },
+    {
+     "name": "Bhayshul Tuten",
+     "id": "4882093",
+     "team": "JAX"
+    },
+    {
+     "name": "Tetairoa McMillan",
+     "id": "4685472",
+     "team": "CAR"
+    },
+    {
+     "name": "Daniel Jones",
+     "id": "3917792",
+     "team": "ATL"
+    },
+    {
+     "name": "Josh Jacobs",
+     "id": "4047365",
+     "team": "GB"
+    }
+   ],
+   "Galli": [
+    {
+     "name": "Cam Ward",
+     "id": "4688380",
+     "team": "TEN"
+    },
+    {
+     "name": "Anthony Richardson Sr.",
+     "id": "4429084",
+     "team": "IND"
+    },
+    {
+     "name": "Baker Mayfield",
+     "id": "3052587",
+     "team": "TB"
+    },
+    {
+     "name": "Ashton Jeanty",
+     "id": "4890973",
+     "team": "LV"
+    },
+    {
+     "name": "Parker Washington",
+     "id": "4432620",
+     "team": "JAX"
+    },
+    {
+     "name": "Carson Beck",
+     "id": "4430841",
+     "team": "ARI"
+    },
+    {
+     "name": "Travis Etienne Jr.",
+     "id": "4239996",
+     "team": "NO"
+    }
+   ],
+   "JohnO": [
+    {
+     "name": "Trevor Lawrence",
+     "id": "4360310",
+     "team": "JAX"
+    },
+    {
+     "name": "Kirk Cousins",
+     "id": "14880",
+     "team": "MIN"
+    },
+    {
+     "name": "Bo Nix",
+     "id": "4426338",
+     "team": "DEN"
+    },
+    {
+     "name": "Blake Corum",
+     "id": "4429096",
+     "team": "LAR"
+    },
+    {
+     "name": "Tee Higgins",
+     "id": "4239993",
+     "team": "CIN"
+    },
+    {
+     "name": "Geno Smith",
+     "id": "15864",
+     "team": "NYJ"
+    },
+    {
+     "name": "Emanuel Wilson",
+     "id": "4887558",
+     "team": "SEA"
+    }
+   ],
+   "Art": [
+    {
+     "name": "Jared Goff",
+     "id": "3046779",
+     "team": "DET"
+    },
+    {
+     "name": "Justin Herbert",
+     "id": "4038941",
+     "team": "LAC"
+    },
+    {
+     "name": "Shedeur Sanders",
+     "id": "4432762",
+     "team": "CLE"
+    },
+    {
+     "name": "Jonathan Taylor",
+     "id": "4242335",
+     "team": "IND"
+    },
+    {
+     "name": "Matthew Golden",
+     "id": "4701936",
+     "team": "GB"
+    },
+    {
+     "name": "Tommy DeVito",
+     "id": "4240391",
+     "team": "NE"
+    },
+    {
+     "name": "Omarion Hampton",
+     "id": "4685382",
+     "team": "LAC"
+    }
+   ]
+  }
+ },
+ "christmas_table": {
+  "columns": [
+   "QB",
+   "RB",
+   "RB",
+   "WR",
+   "WR",
+   "K"
+  ],
+  "rosters": {
+   "Kevin": [
+    {
+     "name": "Caleb Williams",
+     "id": "4431611",
+     "team": "CHI"
+    },
+    {
+     "name": "Blake Corum",
+     "id": "4429096",
+     "team": "LAR"
+    },
+    {
+     "name": "James Cook III",
+     "id": "4379399",
+     "team": "BUF"
+    },
+    {
+     "name": "Jaxon Smith-Njigba",
+     "id": "4430878",
+     "team": "SEA"
+    },
+    {
+     "name": "Christian Watson",
+     "id": "4248528",
+     "team": "GB"
+    },
+    {
+     "name": "Jason Myers",
+     "id": "2473037",
+     "team": "SEA"
+    }
+   ],
+   "Mxue": [
+    {
+     "name": "Josh Allen",
+     "id": "3918298",
+     "team": "BUF"
+    },
+    {
+     "name": "Jonah Coleman",
+     "id": "4702555",
+     "team": "DEN"
+    },
+    {
+     "name": "D'Andre Swift",
+     "id": "4259545",
+     "team": "CHI"
+    },
+    {
+     "name": "Jaxon Smith-Njigba",
+     "id": "4430878",
+     "team": "SEA"
+    },
+    {
+     "name": "Matthew Golden",
+     "id": "4701936",
+     "team": "GB"
+    },
+    {
+     "name": "Tyler Bass",
+     "id": "3917232",
+     "team": "BUF"
+    }
+   ],
+   "Vince": [
+    {
+     "name": "Josh Allen",
+     "id": "3918298",
+     "team": "BUF"
+    },
+    {
+     "name": "Blake Corum",
+     "id": "4429096",
+     "team": "LAR"
+    },
+    {
+     "name": "D'Andre Swift",
+     "id": "4259545",
+     "team": "CHI"
+    },
+    {
+     "name": "Jaxon Smith-Njigba",
+     "id": "4430878",
+     "team": "SEA"
+    },
+    {
+     "name": "Christian Watson",
+     "id": "4248528",
+     "team": "GB"
+    },
+    {
+     "name": "Tyler Bass",
+     "id": "3917232",
+     "team": "BUF"
+    }
+   ],
+   "JD": [
+    {
+     "name": "Josh Allen",
+     "id": "3918298",
+     "team": "BUF"
+    },
+    {
+     "name": "Jonah Coleman",
+     "id": "4702555",
+     "team": "DEN"
+    },
+    {
+     "name": "D'Andre Swift",
+     "id": "4259545",
+     "team": "CHI"
+    },
+    {
+     "name": "Jaxon Smith-Njigba",
+     "id": "4430878",
+     "team": "SEA"
+    },
+    {
+     "name": "Matthew Golden",
+     "id": "4701936",
+     "team": "GB"
+    },
+    {
+     "name": "Wil Lutz",
+     "id": "2985659",
+     "team": "DEN"
+    }
+   ],
+   "Galli": [
+    {
+     "name": "Josh Allen",
+     "id": "3918298",
+     "team": "BUF"
+    },
+    {
+     "name": "Blake Corum",
+     "id": "4429096",
+     "team": "LAR"
+    },
+    {
+     "name": "Jonah Coleman",
+     "id": "4702555",
+     "team": "DEN"
+    },
+    {
+     "name": "Jaxon Smith-Njigba",
+     "id": "4430878",
+     "team": "SEA"
+    },
+    {
+     "name": "Luther Burden III",
+     "id": "4685278",
+     "team": "CHI"
+    },
+    {
+     "name": "Tyler Bass",
+     "id": "3917232",
+     "team": "BUF"
+    }
+   ],
+   "JohnO": [
+    {
+     "name": "Caleb Williams",
+     "id": "4431611",
+     "team": "CHI"
+    },
+    {
+     "name": "Jonah Coleman",
+     "id": "4702555",
+     "team": "DEN"
+    },
+    {
+     "name": "James Cook III",
+     "id": "4379399",
+     "team": "BUF"
+    },
+    {
+     "name": "Jaxon Smith-Njigba",
+     "id": "4430878",
+     "team": "SEA"
+    },
+    {
+     "name": "Matthew Golden",
+     "id": "4701936",
+     "team": "GB"
+    },
+    {
+     "name": "Jason Myers",
+     "id": "2473037",
+     "team": "SEA"
+    }
+   ],
+   "Art": [
+    {
+     "name": "Jordan Love",
+     "id": "4036378",
+     "team": "GB"
+    },
+    {
+     "name": "James Cook III",
+     "id": "4379399",
+     "team": "BUF"
+    },
+    {
+     "name": "D'Andre Swift",
+     "id": "4259545",
+     "team": "CHI"
+    },
+    {
+     "name": "Jaxon Smith-Njigba",
+     "id": "4430878",
+     "team": "SEA"
+    },
+    {
+     "name": "Pat Bryant",
+     "id": "4600981",
+     "team": "DEN"
+    },
+    {
+     "name": "Tyler Bass",
+     "id": "3917232",
+     "team": "BUF"
+    }
+   ]
+  }
+ },
+ "ai_draft": {
+  "made_at": "2026-12-24T20:16:55.182Z",
+  "first_kickoff": "2026-12-25T01:15Z",
+  "rosters": {
+   "Art": [
+    {
+     "name": "Jordan Love",
+     "id": "4036378",
+     "team": "GB"
+    },
+    {
+     "name": "Justin Herbert",
+     "id": "4038941",
+     "team": "LAC"
+    },
+    {
+     "name": "Malik Willis",
+     "id": "4242512",
+     "team": "MIA"
+    },
+    {
+     "name": "Jonah Coleman",
+     "id": "4702555",
+     "team": "DEN"
+    },
+    {
+     "name": "Tetairoa McMillan",
+     "id": "4685472",
+     "team": "CAR"
+    },
+    {
+     "name": "Jacoby Brissett",
+     "id": "2578570",
+     "team": "BAL"
+    },
+    {
+     "name": "Derrick Henry",
+     "id": "3043078",
+     "team": "BAL"
+    }
+   ],
+   "Mxue": [
+    {
+     "name": "Dak Prescott",
+     "id": "2577417",
+     "team": "DAL"
+    },
+    {
+     "name": "Jordan Love",
+     "id": "4036378",
+     "team": "GB"
+    },
+    {
+     "name": "Malik Willis",
+     "id": "4242512",
+     "team": "MIA"
+    },
+    {
+     "name": "Jonah Coleman",
+     "id": "4702555",
+     "team": "DEN"
+    },
+    {
+     "name": "Tetairoa McMillan",
+     "id": "4685472",
+     "team": "CAR"
+    },
+    {
+     "name": "Jacoby Brissett",
+     "id": "2578570",
+     "team": "BAL"
+    },
+    {
+     "name": "Josh Jacobs",
+     "id": "4047365",
+     "team": "GB"
+    }
+   ],
+   "Vince": [
+    {
+     "name": "Dak Prescott",
+     "id": "2577417",
+     "team": "DAL"
+    },
+    {
+     "name": "Bryce Young",
+     "id": "4685720",
+     "team": "CAR"
+    },
+    {
+     "name": "Baker Mayfield",
+     "id": "3052587",
+     "team": "TB"
+    },
+    {
+     "name": "Jonah Coleman",
+     "id": "4702555",
+     "team": "DEN"
+    },
+    {
+     "name": "Tetairoa McMillan",
+     "id": "4685472",
+     "team": "CAR"
+    },
+    {
+     "name": "Malik Willis",
+     "id": "4242512",
+     "team": "MIA"
+    },
+    {
+     "name": "Josh Jacobs",
+     "id": "4047365",
+     "team": "GB"
+    }
+   ],
+   "Kevin": [
+    {
+     "name": "Dak Prescott",
+     "id": "2577417",
+     "team": "DAL"
+    },
+    {
+     "name": "Baker Mayfield",
+     "id": "3052587",
+     "team": "TB"
+    },
+    {
+     "name": "Malik Willis",
+     "id": "4242512",
+     "team": "MIA"
+    },
+    {
+     "name": "Jonah Coleman",
+     "id": "4702555",
+     "team": "DEN"
+    },
+    {
+     "name": "Tetairoa McMillan",
+     "id": "4685472",
+     "team": "CAR"
+    },
+    {
+     "name": "Jacoby Brissett",
+     "id": "2578570",
+     "team": "BAL"
+    },
+    {
+     "name": "Derrick Henry",
+     "id": "3043078",
+     "team": "BAL"
+    }
+   ],
+   "Galli": [
+    {
+     "name": "Jordan Love",
+     "id": "4036378",
+     "team": "GB"
+    },
+    {
+     "name": "Justin Herbert",
+     "id": "4038941",
+     "team": "LAC"
+    },
+    {
+     "name": "Baker Mayfield",
+     "id": "3052587",
+     "team": "TB"
+    },
+    {
+     "name": "Jonah Coleman",
+     "id": "4702555",
+     "team": "DEN"
+    },
+    {
+     "name": "Tetairoa McMillan",
+     "id": "4685472",
+     "team": "CAR"
+    },
+    {
+     "name": "Carson Beck",
+     "id": "4430841",
+     "team": "ARI"
+    },
+    {
+     "name": "Kyle Monangai",
+     "id": "4608686",
+     "team": "CHI"
+    }
+   ],
+   "JD": [
+    {
+     "name": "Jordan Love",
+     "id": "4036378",
+     "team": "GB"
+    },
+    {
+     "name": "C.J. Stroud",
+     "id": "4432577",
+     "team": "HOU"
+    },
+    {
+     "name": "Baker Mayfield",
+     "id": "3052587",
+     "team": "TB"
+    },
+    {
+     "name": "Jonah Coleman",
+     "id": "4702555",
+     "team": "DEN"
+    },
+    {
+     "name": "Tetairoa McMillan",
+     "id": "4685472",
+     "team": "CAR"
+    },
+    {
+     "name": "Daniel Jones",
+     "id": "3917792",
+     "team": "ATL"
+    },
+    {
+     "name": "Josh Jacobs",
+     "id": "4047365",
+     "team": "GB"
+    }
+   ],
+   "JohnO": [
+    {
+     "name": "Jordan Love",
+     "id": "4036378",
+     "team": "GB"
+    },
+    {
+     "name": "Justin Herbert",
+     "id": "4038941",
+     "team": "LAC"
+    },
+    {
+     "name": "Bo Nix",
+     "id": "4426338",
+     "team": "DEN"
+    },
+    {
+     "name": "Jonah Coleman",
+     "id": "4702555",
+     "team": "DEN"
+    },
+    {
+     "name": "Tetairoa McMillan",
+     "id": "4685472",
+     "team": "CAR"
+    },
+    {
+     "name": "Malik Willis",
+     "id": "4242512",
+     "team": "MIA"
+    },
+    {
+     "name": "Kyle Monangai",
+     "id": "4608686",
+     "team": "CHI"
+    }
+   ]
+  }
+ }
+}
