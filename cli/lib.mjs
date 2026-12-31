@@ -123,6 +123,24 @@ export function zeros(weekFile, playersById) {
     .map((p) => ({ name: p.name, team: p.team, state: playersById[p.id].state }));
 }
 
+// A recorded week is locked: `resolve` may not write over it, nor over a file it can't read or that
+// holds another week. `existing` is the file's text, or null when there is no such file. Returns the
+// week file it holds (null when there is none).
+export function assertReplaceable(existing, file, draft) {
+  if (existing === null) return null;
+  let old;
+  try {
+    old = JSON.parse(existing);
+  } catch {
+    throw new Error(`Not saved: ${file} already exists and is not valid JSON. Check it before replacing it.`);
+  }
+  if (old?.recorded) throw new Error(`Not saved: ${file} holds week ${old.week}, which is already recorded (locked). To replace it, delete "recorded" from it first.`);
+  if (old?.season !== draft.season || old?.week !== draft.week) {
+    throw new Error(`Not saved: ${file} already holds ${old?.season} week ${old?.week}, but the draft is ${draft.season} week ${draft.week}`);
+  }
+  return old;
+}
+
 // Freeze a final week: returns a copy of the week file with recorded.players filled in.
 export function recordWeek(weekFile, playersById, result, currentTeams) {
   if (weekFile.recorded) throw new Error(`Week ${weekFile.week} is already recorded`);

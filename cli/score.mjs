@@ -13,8 +13,8 @@ import { loadLive, fetchRosters, fetchScoreboard, playedTeams, API } from "../js
 import { banterStale } from "../js/banter.js";
 import { poolFromSummary } from "../js/pool.js";
 import { form, mockTurns, resolveMockPicks, mockProblems } from "../js/mock.js";
-import { lightningOffLimits } from "../js/draft.js";
-import { resolveDraft, applyPlayedTeams, recordWeek, zeros, teamMismatches, formatWeek, gatherWeeks, assertWeekIdentity, parseArgs } from "./lib.mjs";
+import { lightningOffLimits, duplicatePicks } from "../js/draft.js";
+import { assertReplaceable, resolveDraft, applyPlayedTeams, recordWeek, zeros, teamMismatches, formatWeek, gatherWeeks, assertWeekIdentity, parseArgs } from "./lib.mjs";
 
 const DATA = fileURLToPath(new URL("../data/", import.meta.url));
 const weekName = (season, week) => `${season}-${String(week).padStart(2, "0")}.json`;
@@ -53,13 +53,16 @@ async function fetchFn(url) {
 
 // The week's player pool (js/pool.js) from every finished game's box score, for the owner pages
 // and the AI mock draft: data/pools/<season>-<NN>.json.
-async function writePool(season, week) {
+async function writePool(season, week, { replace = false } = {}) {
   const scoreboard = await fetchScoreboard(season, week, fetchFn);
+  const file = path.join(DATA, "pools", weekName(season, week));
+  // a pool that already has every game is finished: only --record (re-)writes it
+  const old = await readJson(file).catch(() => null);
+  if (!replace && old?.games >= scoreboard.games.length) throw new Error(`Not saved: data/pools/${weekName(season, week)} already has all ${old.games} games. To rebuild it, delete the file first.`);
   const done = scoreboard.games.filter((g) => g.phase === "done");
   const posById = Object.fromEntries((await fetchRosters(fetchFn)).map((p) => [p.id, p.pos]));
   const players = {};
   for (const g of done) Object.assign(players, poolFromSummary(await fetchFn(`${API}/summary?event=${g.id}`), posById));
-  const file = path.join(DATA, "pools", weekName(season, week));
   await writeJson(file, { season, week, games: done.length, players });
   return { file, games: done.length, all: scoreboard.games.length, players: Object.keys(players).length };
 }
@@ -114,6 +117,17 @@ async function currentTeams() {
 async function cmdResolve({ draft: draftArg, out }) {
   const league = await readJson(path.join(DATA, "league.json"));
   const draft = await readJson(path.resolve(process.cwd(), draftArg));
+  // refuse a locked week before anything else
+  const existing = out
+    ? assertReplaceable(
+        await readFile(path.resolve(process.cwd(), out), "utf8").catch((err) => {
+          if (err.code === "ENOENT") return null;
+          throw new Error(`cannot read ${out}: ${err.code ?? err.message}`);
+        }),
+        out,
+        draft,
+      )
+    : null;
   const resolved = resolveDraft(draft, await fetchRosters(fetchFn), league);
   // If some of the week's games have already been played, use the team each player played for.
   const scoreboard = await fetchScoreboard(resolved.season, resolved.week, fetchFn);
@@ -126,12 +140,11 @@ async function cmdResolve({ draft: draftArg, out }) {
   if (orderProblem) console.error(`WARNING: ${orderProblem}`);
   for (const name of onEveryTeamTable(weekFile, league)) console.error(`WARNING: ${name} is on all ${league.owners.length} Team tables (RULES.md rule 3: everyone re-picks)`);
   for (const p of thanksgivingProblems(weekFile, league, scoreboard)) console.error(`WARNING: ${p} (RULES.md rule 6)`);
-  for (const p of lightningOffLimits(weekFile, league)) console.error(`WARNING: ${p}`);
+  for (const p of [...lightningOffLimits(weekFile, league), ...duplicatePicks(weekFile, league)]) console.error(`WARNING: ${p}`);
   for (const c of changes) console.error(`Note: ${c.name} is on ${c.from} now but played this week for ${c.to}; using ${c.to}.`);
   if (out) {
     // a week file that already has the AI's mock draft keeps it (it can't be redone after kickoff)
-    const existing = await readJson(path.resolve(process.cwd(), out)).catch(() => null);
-    if (existing?.ai_draft && existing.season === weekFile.season && existing.week === weekFile.week) {
+    if (existing?.ai_draft) {
       const rounds = weekFile.lightning_table.columns.length;
       const fits = league.owners.every((o) => existing.ai_draft.rosters?.[o.key]?.length === rounds);
       if (fits) {
@@ -185,7 +198,7 @@ async function cmdWeek({ season, week, record }) {
   if (orderProblem) console.log(`\nWARNING: ${orderProblem}`);
   for (const name of onEveryTeamTable(weekFile, league)) console.log(`\nWARNING: ${name} is on all ${league.owners.length} Team tables (RULES.md rule 3: everyone re-picks)`);
   for (const p of thanksgivingProblems(weekFile, league, selected.scoreboard ?? null)) console.log(`\nWARNING: ${p} (RULES.md rule 6)`);
-  for (const p of lightningOffLimits(weekFile, league)) console.log(`\nWARNING: ${p}`);
+  for (const p of [...lightningOffLimits(weekFile, league), ...duplicatePicks(weekFile, league)]) console.log(`\nWARNING: ${p}`);
   for (const w of warnings) console.log(`\nWARNING: ${w}`);
   for (const e of errors) console.log(`\nWARNING: could not load ${e}`);
   for (const e of aiErrors) console.log(`\nAI PICK: could not load ${e} (only the AI mock draft's picks are in it; it doesn't block recording)`);
@@ -218,7 +231,7 @@ async function cmdWeek({ season, week, record }) {
   await writeJson(weekPath(season, week), recorded);
   console.log(`\nRecorded week ${week} in data/weeks/${weekName(season, week)}`);
   try {
-    const p = await writePool(season, week);
+    const p = await writePool(season, week, { replace: true });
     console.log(`Player pool: ${path.relative(process.cwd(), p.file)} (${p.players} players)`);
     if (p.games < p.all) console.log(`\nWARNING: ${p.all - p.games} game(s) not finished, so the pool is missing them: run npm run score -- pool ${season} ${week} once they are`);
   } catch (err) {

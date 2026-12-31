@@ -36,6 +36,7 @@ the **Team table** and the **Lightning table**. The site shows them live and kee
   players left for all seven owners. That is settled in the draft.
 - **Team-table players are off limits:** a player on anyone's Team table that week can't be drafted in the
   Lightning table. That includes a player everyone picked who had to be replaced (rule 3).
+- **One owner per player:** a player can be drafted only once in the week's Lightning table.
 - **Each round (column) is its own contest:** the highest score wins it. Every other owner pays the
   winner (winner's points minus their own) x $2.
 - **Ties at the top** split the column's winnings; tied winners pay each other nothing.
@@ -123,6 +124,10 @@ date.
 **Replaced Team-table picks:** when everyone picked the same player and re-picked (rule 3), add that player to
 the draft as `"team_table": {..., "replaced": ["Name"]}`; `resolve` keeps them, and they count as off limits
 for the Lightning draft (the CLI warns if a Lightning pick is on any Team table or that list).
+
+**Locked weeks and duplicates:** `resolve` refuses to write over a recorded week (delete `"recorded"` from the
+file first if it really must be redone). `resolve` and showing the week warn when a player is in the Lightning
+table more than once, or twice on one owner's Team table.
 
 **AI mock draft:** before the week's first kickoff, after `resolve`, `npm run score -- mock <season> <week>` lists
 each owner's Lightning turns with the players still available there (not on a Team table or the replaced list,

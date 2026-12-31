@@ -32,6 +32,32 @@ export function lightningOffLimits(weekFile, league) {
   return out;
 }
 
+// A player can be drafted only once: Lightning picks made more than once (by two owners, or twice by
+// one), and a player listed twice on one owner's Team table, as sentences for the CLI to warn about.
+export function duplicatePicks(weekFile, league) {
+  const out = [];
+  const lt = weekFile.lightning_table;
+  const picks = new Map();
+  lt.columns.forEach((col, i) => {
+    for (const o of league.owners) {
+      const p = lt.rosters[o.key][i];
+      if (!picks.has(p.id)) picks.set(p.id, { name: p.name, by: [] });
+      picks.get(p.id).by.push(`${o.display} (${col})`);
+    }
+  });
+  for (const { name, by } of picks.values()) {
+    if (by.length > 1) out.push(`${name} is in the Lightning table ${by.length} times: ${by.join(", ")} (RULES.md rule 4: a player can be drafted only once)`);
+  }
+  for (const o of league.owners) {
+    const seen = new Set();
+    for (const p of weekFile.team_table.rosters[o.key]) {
+      if (seen.has(p.id)) out.push(`${p.name} is on ${o.display}'s Team table twice`);
+      seen.add(p.id);
+    }
+  }
+  return out;
+}
+
 // The players not available at `owner`'s turn in round i (ids): everyone on any Team table that
 // week (no Lightning pick has ever been a Team-table player), and the Lightning picks really made
 // before that turn. Without a pick order the order inside a round is unknown, so every other
