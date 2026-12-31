@@ -1,6 +1,14 @@
 {
  "versions": [
   {
+   "version": "1.21.0",
+   "date": "2026-12-30",
+   "notes": [
+    "Week 17 rings in the New Year: a midnight blue top with gold and small fireworks, and the players who act out the scores wear gold. The other weeks look as before."
+   ],
+   "ticker": "Happy New Year from the site: fireworks and gold jerseys, for Week 17 only."
+  },
+  {
    "version": "1.20.0",
    "date": "2026-12-23",
    "notes": [

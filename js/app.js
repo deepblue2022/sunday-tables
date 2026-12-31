@@ -185,6 +185,8 @@ function render(dataProblem) {
   if (pool) $("thanksgiving-title").textContent = pool.name;
   // Christmas week: the festive look (index.html, body.xmas)
   document.body.classList.toggle("xmas", pool?.holiday === "Christmas");
+  // Week 17 is always the New Year's week: a midnight band with fireworks (body.newyear)
+  document.body.classList.toggle("newyear", weekFile?.week === 17);
   setHtml("thanksgiving", result && pool ? renderThanksgiving(result, league, pool.table.columns, kickoff) : "");
   setHtml("lightning", result ? renderLightning(result, league, kickoff, pickOrder(weekFile, league)) : "");
   // No settlement to show until some real scores have loaded.
